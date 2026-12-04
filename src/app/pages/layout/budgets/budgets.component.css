@@ -25,32 +25,8 @@
   align-items: center;
 }
 
-/* ------------------------------------------------------- total for month */
+/* ------------------------------------------------------- goal metrics */
 
-.bgt-total {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-}
-
-.bgt-total__value {
-  font-family: var(--syp-font-head);
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1.1;
-  margin-top: 6px;
-}
-
-.bgt-total__of {
-  font-family: var(--syp-font-body);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--syp-ink-2);
-}
-
-.bgt-metrics,
 .bgt-goal__metrics {
   display: flex;
   flex-wrap: wrap;
@@ -69,59 +45,6 @@
   margin-top: 2px;
 }
 
-/* Spent fill plus the forecast band out to the projection. */
-.bgt-bar {
-  position: relative;
-  height: 12px;
-  margin-top: 18px;
-  border-radius: 999px;
-  background: var(--syp-row);
-  overflow: hidden;
-}
-
-.bgt-bar__spent,
-.bgt-bar__forecast {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  transition: width 180ms ease;
-}
-
-.bgt-bar__spent {
-  left: 0;
-  border-radius: 999px;
-  background: var(--syp-ink);
-}
-
-.bgt-bar__spent.is-over {
-  background: var(--syp-danger);
-}
-
-.bgt-bar__forecast {
-  background: var(--syp-lime);
-}
-
-.bgt-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--syp-ink-2);
-}
-
-.bgt-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 3px;
-  background: var(--syp-ink);
-}
-
-.bgt-dot--forecast {
-  background: var(--syp-lime);
-}
 
 /* ---------------------------------------------------- sections and cards */
 
@@ -311,9 +234,7 @@
     flex: 1;
   }
 
-  .bgt-total__value {
-    font-size: 28px;
-  }
+
 }
 
 @media (max-width: 520px) {

@@ -31,9 +31,8 @@ interface CategoryOption {
  * a ceiling per category for the month (spending resets monthly, the ceiling carries
  * forward), and savings goals whose progress is a real contribution ledger.
  *
- * All the month maths — projection, safe-to-spend per day, category status — comes
- * from the server so this screen never disagrees with another consumer of the same
- * numbers.
+ * Category spending and budget status come from the server so this screen never
+ * disagrees with another consumer of the same numbers.
  */
 @Component({
   selector: 'app-budgets',
@@ -102,25 +101,19 @@ export class BudgetsComponent implements OnInit {
   );
 
   readonly daysLeftLabel = computed(() => {
-    const snapshot = this.summary();
-    if (!snapshot) return '';
-    if (snapshot.daysElapsed === 0) return 'not started yet';
-    if (snapshot.daysRemaining === 0) return 'month closed';
-    return `${snapshot.daysRemaining} day${snapshot.daysRemaining === 1 ? '' : 's'} left`;
+    const month = this.selectedMonth();
+    const year = this.selectedYear();
+    const now = new Date();
+    const currentPeriod = now.getUTCFullYear() * 12 + now.getUTCMonth() + 1;
+    const selectedPeriod = year * 12 + month;
+
+    if (selectedPeriod < currentPeriod) return 'month closed';
+    if (selectedPeriod > currentPeriod) return 'not started yet';
+
+    const daysRemaining = new Date(Date.UTC(year, month, 0)).getUTCDate() - now.getUTCDate();
+    if (daysRemaining === 0) return 'month closed';
+    return `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} left`;
   });
-
-  /** Spend so far as a share of the ceiling, capped for the bar but not the label. */
-  readonly spentBar = computed(() => this.capPercent(this.summary()?.usedPercent ?? 0));
-
-  /** Width of the forecast band: from spend so far out to the projection. */
-  readonly forecastBar = computed(() => {
-    const snapshot = this.summary();
-    if (!snapshot || snapshot.totalLimit <= 0) return 0;
-    const projected = this.capPercent((snapshot.projected / snapshot.totalLimit) * 100);
-    return Math.max(0, projected - this.spentBar());
-  });
-
-  readonly hasBudgets = computed(() => (this.summary()?.totalLimit ?? 0) > 0);
 
   constructor(
     private budgetService: BudgetLimitService,
