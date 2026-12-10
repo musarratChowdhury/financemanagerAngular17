@@ -114,64 +114,6 @@
 </div>
 }
 
-<!-- =========================== total for the month ========================= -->
-@if (summary(); as s) {
-<div class="syp-card syp-card--pad" style="margin-bottom: 16px">
-  <div class="bgt-total">
-    <div>
-      <div class="syp-h2">Total monthly budget</div>
-      <div class="bgt-total__value">
-        {{ money(s.totalSpent) }}<span class="bgt-total__of"> of {{ money(s.totalLimit) }}</span>
-      </div>
-    </div>
-
-    <div class="bgt-metrics">
-      <div class="bgt-metric">
-        <div class="bgt-metric__label">Used</div>
-        <div class="bgt-metric__value">{{ percentOf(s.usedPercent) }}</div>
-      </div>
-      <div class="bgt-metric">
-        <div class="bgt-metric__label">Projected</div>
-        <div class="bgt-metric__value">{{ money(s.projected) }}</div>
-      </div>
-      <div class="bgt-metric">
-        <div class="bgt-metric__label">Safe to spend / day</div>
-        <div class="bgt-metric__value">{{ money(s.safeToSpendPerDay) }}</div>
-      </div>
-    </div>
-  </div>
-
-  <div
-    class="bgt-bar"
-    role="img"
-    [attr.aria-label]="
-      'Spent ' + percentOf(s.usedPercent) + ' of the monthly budget, projected ' + money(s.projected)
-    "
-  >
-    <div
-      class="bgt-bar__spent"
-      [class.is-over]="s.usedPercent > 100"
-      [style.width.%]="spentBar()"
-    ></div>
-    <div class="bgt-bar__forecast" [style.left.%]="spentBar()" [style.width.%]="forecastBar()"></div>
-  </div>
-
-  <div class="bgt-legend">
-    <span><i class="bgt-dot"></i>Spent so far</span>
-    <span><i class="bgt-dot bgt-dot--forecast"></i>Forecast to month-end</span>
-  </div>
-
-  @if (!hasBudgets()) {
-  <p class="syp-sub" style="margin-top: 12px; font-size: 13px">
-    No category has a limit yet — add one to see how the month is tracking.
-  </p>
-  } @else if (s.daysRemaining === 0 && s.daysElapsed > 0) {
-  <p class="syp-sub" style="margin-top: 12px; font-size: 13px">
-    This month is closed, so there are no days left to spread the remaining budget over.
-  </p>
-  }
-</div>
-}
 
 <!-- ============================== by category ============================= -->
 <div class="bgt-sec-head">

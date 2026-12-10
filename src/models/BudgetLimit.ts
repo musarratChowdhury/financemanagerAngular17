@@ -22,15 +22,6 @@ export interface BudgetCategory {
 export interface BudgetMonth {
   month: number;
   year: number;
-  totalLimit: number;
-  totalSpent: number;
-  /** Linear run-rate projection for the whole month. */
-  projected: number;
-  usedPercent: number;
-  safeToSpendPerDay: number;
-  daysInMonth: number;
-  daysElapsed: number;
-  daysRemaining: number;
   categories: BudgetCategory[];
 }
 

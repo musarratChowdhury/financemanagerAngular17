@@ -14,8 +14,7 @@ const httpOptions = {
 };
 
 /**
- * Category ceilings. The server owns the maths (spend for the selected month,
- * projection, safe-to-spend), so this service only moves data.
+ * Category ceilings and selected-month category spend.
  */
 @Injectable({
   providedIn: 'root',
@@ -23,7 +22,6 @@ const httpOptions = {
 export class BudgetLimitService {
   constructor(private http: HttpClient) {}
 
-  /** Limits joined with that month's spend, plus the projection figures. */
   getSummary(month: number, year: number): Observable<BudgetMonth> {
     const params = new HttpParams().set('month', month.toString()).set('year', year.toString());
 
