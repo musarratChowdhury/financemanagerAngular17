@@ -70,6 +70,18 @@ export const routes: Routes = [
         component: BudgetsComponent,
       },
       {
+        path: 'accounts',
+        title: 'Accounts · Save Your Penny',
+        loadComponent: () =>
+          import('./pages/layout/accounts/accounts.component').then((m) => m.AccountsComponent),
+      },
+      {
+        path: 'accounts/:id',
+        title: 'Account · Save Your Penny',
+        loadComponent: () =>
+          import('./pages/layout/accounts/accounts.component').then((m) => m.AccountsComponent),
+      },
+      {
         path: 'settings',
         title: 'Settings · Save Your Penny',
         component: SettingsComponent,

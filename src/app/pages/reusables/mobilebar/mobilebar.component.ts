@@ -20,7 +20,7 @@ import { TokenProfile, readStoredProfile } from '../../../_helpers/jwt';
  * The account button opens a menu (Profile / Log out) instead of signing out on
  * tap: an accidental thumb on the corner should not end the session.
  *
- * `RouterLink` must stay in `imports`: the budgets and settings affordances use
+ * `RouterLink` must stay in `imports`: the budgets, accounts and settings affordances use
  * static `routerLink`s, which Angular silently ignores when the directive is
  * missing - the anchor renders without an href and the tap does nothing. The
  * same holds for `RouterLinkActive`, which colours the current destination.

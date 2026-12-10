@@ -29,6 +29,9 @@ interface LedgerExpense {
   date: string | null;
   /** null for expenses entered by hand rather than from a scanned receipt. */
   receiptId: number | null;
+  /** Set when this row was created by an Accounts entry — edit it there, not here. */
+  accountEntryId: string | null;
+  financialAccountId: string | null;
 }
 
 /** A receipt header plus the line items it owns. */
@@ -382,6 +385,8 @@ export class ExpensesComponent implements OnInit {
           unitPrice: e.unitPrice ?? null,
           date: e.expenseDate ?? e.entryDate ?? null,
           receiptId: e.receiptId ?? null,
+          accountEntryId: e.accountEntryId ?? null,
+          financialAccountId: e.financialAccountId ?? null,
         }));
 
         // Ordering is the `sortedRows` computed's job, so a change of sort does
@@ -422,6 +427,8 @@ export class ExpensesComponent implements OnInit {
             unitPrice: e.unitPrice ?? null,
             date: e.expenseDate ?? e.entryDate ?? null,
             receiptId: e.receiptId ?? r.id,
+            accountEntryId: e.accountEntryId ?? null,
+            financialAccountId: e.financialAccountId ?? null,
           })),
         }));
 
@@ -627,7 +634,13 @@ export class ExpensesComponent implements OnInit {
 
   /* ------------------------------------------------------------------ edit */
 
+  /** Ledger-managed rows (from Accounts entries) are read-only here. */
+  isAccountLinked(row: LedgerExpense): boolean {
+    return Boolean(row.accountEntryId || row.financialAccountId);
+  }
+
   startEdit(row: LedgerExpense): void {
+    if (this.isAccountLinked(row)) return;
     this.editError.set('');
     this.editDraft.set({
       id: row.id,
@@ -695,6 +708,7 @@ export class ExpensesComponent implements OnInit {
   /* ---------------------------------------------------------------- delete */
 
   remove(row: LedgerExpense): void {
+    if (this.isAccountLinked(row)) return;
     if (this.deletingId() != null) return;
 
     const confirmed = window.confirm(`Delete "${row.title}"? This cannot be undone.`);

@@ -2,7 +2,7 @@
 
 <div class="syp-page-head">
   <div>
-    <div class="syp-eyebrow">Plan the month</div>
+    <div class="syp-eyebrow">Plan for this month</div>
     <h1 class="syp-h1">Budgets &amp; goals</h1>
     <p class="syp-sub" style="margin-top: 6px">
       {{ monthLabel() }}<span aria-hidden="true"> · </span>{{ daysLeftLabel() }}
@@ -52,73 +52,113 @@
 </div>
 } @else {
 
+<div class="syp-kpis">
+  <div class="syp-kpi syp-kpi--ink">
+    <div class="syp-kpi-label">Monthly budget</div>
+    <div class="syp-num">{{ summary() ? money(totalBudget()) : '—' }}</div>
+    <div class="syp-kpi-foot">Combined category limits</div>
+  </div>
+
+  <div class="syp-kpi">
+    <div class="syp-kpi-label">Saved this month</div>
+    <div class="syp-num">{{ summary() ? money(totalSavings()) : '—' }}</div>
+    <div class="syp-kpi-foot">Goal contributions in {{ monthLabel() }}</div>
+  </div>
+</div>
+
 @if (notice()) {
 <div class="syp-notice syp-notice--good" role="status" style="margin-bottom: 16px">{{ notice() }}</div>
 }
 
-<!-- ============================== new budget ============================== -->
+<!-- ============================== budget modal ============================ -->
 @if (showBudgetForm()) {
-<div class="syp-card syp-card--pad" style="margin-bottom: 16px">
-  <div class="syp-card-head">
-    <div class="syp-h2">New budget</div>
-  </div>
+<div class="bgt-modal" (click)="cancelBudgetForm()" (keydown.escape)="cancelBudgetForm()">
+  <div class="bgt-modal__backdrop" aria-hidden="true"></div>
 
-  @if (budgetError()) {
-  <div class="syp-notice" role="alert" style="margin-bottom: 14px">{{ budgetError() }}</div>
-  }
-
-  <div class="bgt-form">
-    <div class="syp-field syp-field--flush">
-      <label class="syp-label" for="bgt-category">Category</label>
-      <select id="bgt-category" class="syp-select" [(ngModel)]="budgetDraft.categoryId">
-        <option [ngValue]="null">Choose…</option>
-        @for (category of categories(); track category.id) {
-        <option [ngValue]="category.id">{{ categoryOptionLabel(category) }}</option>
-        }
-      </select>
-    </div>
-
-    <div class="syp-field syp-field--flush">
-      <label class="syp-label" for="bgt-limit">Monthly limit ({{ currencySymbol }})</label>
-      <input
-        id="bgt-limit"
-        class="syp-input"
-        type="number"
-        min="1"
-        step="0.01"
-        inputmode="decimal"
-        placeholder="e.g. 1000"
-        [(ngModel)]="budgetDraft.limit"
-      />
-    </div>
-
-    <div class="bgt-form__actions">
-      <button class="syp-btn syp-btn--quiet" type="button" (click)="cancelBudgetForm()">
-        Cancel
-      </button>
+  <section
+    class="syp-card syp-card--pad bgt-modal__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bgt-budget-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="syp-card-head">
+      <div>
+        <div class="syp-eyebrow">Category budget</div>
+        <h2 class="syp-h2" id="bgt-budget-title">{{ budgetFormTitle() }}</h2>
+      </div>
       <button
-        class="syp-btn syp-btn--primary"
+        class="bgt-modal__close"
         type="button"
-        (click)="saveBudget()"
+        aria-label="Close budget form"
         [disabled]="savingBudget()"
+        (click)="cancelBudgetForm()"
       >
-        {{ savingBudget() ? 'Saving…' : 'Save budget' }}
+        <span aria-hidden="true">×</span>
       </button>
     </div>
-  </div>
 
-  <p class="syp-sub" style="margin-top: 12px; font-size: 13px">
-    The limit applies from {{ monthLabel() }} onward until you change it. Spending resets every
-    month, so a new month starts at zero against the same ceiling.
-  </p>
+    @if (budgetError()) {
+    <div class="syp-notice" role="alert" style="margin-bottom: 14px">{{ budgetError() }}</div>
+    }
+
+    <div class="bgt-form bgt-form--modal">
+      <div class="syp-field syp-field--flush">
+        <label class="syp-label" for="bgt-category">Category</label>
+        <select id="bgt-category" class="syp-select" [(ngModel)]="budgetDraft.categoryId">
+          <option [ngValue]="null">Choose…</option>
+          @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ categoryOptionLabel(category) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="syp-field syp-field--flush">
+        <label class="syp-label" for="bgt-limit">Monthly limit ({{ currencySymbol }})</label>
+        <input
+          id="bgt-limit"
+          class="syp-input"
+          type="number"
+          min="1"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="e.g. 1000"
+          [(ngModel)]="budgetDraft.limit"
+        />
+      </div>
+
+      <p class="syp-sub" style="font-size: 13px">
+        The limit applies from {{ monthLabel() }} onward until you change it. Spending resets every
+        month, so a new month starts at zero against the same ceiling.
+      </p>
+
+      <div class="bgt-form__actions">
+        <button
+          class="syp-btn syp-btn--quiet"
+          type="button"
+          [disabled]="savingBudget()"
+          (click)="cancelBudgetForm()"
+        >
+          Cancel
+        </button>
+        <button
+          class="syp-btn syp-btn--primary"
+          type="button"
+          (click)="saveBudget()"
+          [disabled]="savingBudget()"
+        >
+          {{ savingBudget() ? 'Saving…' : budgetSubmitLabel() }}
+        </button>
+      </div>
+    </div>
+  </section>
 </div>
 }
-
 
 <!-- ============================== by category ============================= -->
 <div class="bgt-sec-head">
   <div>
-    <div class="syp-h2">By category</div>
+    <div class="syp-h2">Current budgets</div>
     <p class="syp-sub" style="font-size: 13px">
       Green under 80%, amber from 80%, red when over. Spend is the selected month's.
     </p>

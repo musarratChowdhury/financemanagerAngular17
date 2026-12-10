@@ -1,9 +1,6 @@
 <nav class="syp-tabbar" aria-label="Primary">
-  <a
-    class="syp-tabbar__item"
-    [routerLink]="tabs[0].link"
-    routerLinkActive="is-active"
-  >
+  @for (tab of tabs.slice(0, 2); track tab.link) {
+  <a class="syp-tabbar__item" [routerLink]="tab.link" routerLinkActive="is-active">
     <svg
       width="22"
       height="22"
@@ -15,31 +12,11 @@
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <path [attr.d]="tabs[0].path"></path>
+      <path [attr.d]="tab.path"></path>
     </svg>
-    <span>{{ tabs[0].label }}</span>
+    <span>{{ tab.label }}</span>
   </a>
-
-  <a
-    class="syp-tabbar__item"
-    [routerLink]="tabs[1].link"
-    routerLinkActive="is-active"
-  >
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path [attr.d]="tabs[1].path"></path>
-    </svg>
-    <span>{{ tabs[1].label }}</span>
-  </a>
+  }
 
   <a
     class="syp-tabbar__fab"
@@ -63,11 +40,8 @@
     </svg>
   </a>
 
-  <a
-    class="syp-tabbar__item"
-    [routerLink]="tabs[2].link"
-    routerLinkActive="is-active"
-  >
+  @for (tab of tabs.slice(2); track tab.link) {
+  <a class="syp-tabbar__item" [routerLink]="tab.link" routerLinkActive="is-active">
     <svg
       width="22"
       height="22"
@@ -79,29 +53,9 @@
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <path [attr.d]="tabs[2].path"></path>
+      <path [attr.d]="tab.path"></path>
     </svg>
-    <span>{{ tabs[2].label }}</span>
+    <span>{{ tab.label }}</span>
   </a>
-
-  <a
-    class="syp-tabbar__item"
-    [routerLink]="tabs[3].link"
-    routerLinkActive="is-active"
-  >
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path [attr.d]="tabs[3].path"></path>
-    </svg>
-    <span>{{ tabs[3].label }}</span>
-  </a>
+  }
 </nav>

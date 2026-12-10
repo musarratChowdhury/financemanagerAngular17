@@ -5,6 +5,9 @@ import { DashboardService } from './dashboard.service';
 import { ExpenseService } from './expense.service';
 import { ExpenseCategoryService } from './expense-category.service';
 import { IncomeService } from './income.service';
+import { FinancialAccountService } from './financial-account.service';
+import { FinancialAccountSummary } from '../../models/FinancialAccount';
+import { isoDate } from '../_helpers/money';
 import {
   CATEGORY_COLORS,
   CategoryTotal,
@@ -14,6 +17,18 @@ import {
   MonthlyExpense,
   SavingsInsight,
 } from '../../models/Budget';
+
+const EMPTY_ACCOUNT_SUMMARY: FinancialAccountSummary = {
+  owedToYou: 0,
+  youOwe: 0,
+  dpsAndFdr: 0,
+  advancesAndDeposits: 0,
+  netPositionExcludingCash: 0,
+  upcomingDues: [],
+  transfersByMonth: {},
+  moneyMovedInByMonth: {},
+  moneyMovedOutByMonth: {},
+};
 
 /**
  * Aggregates the existing per-endpoint services into the shapes the redesigned
@@ -31,7 +46,8 @@ export class BudgetService {
     private dashboardService: DashboardService,
     private expenseService: ExpenseService,
     private expenseCategoryService: ExpenseCategoryService,
-    private incomeService: IncomeService
+    private incomeService: IncomeService,
+    private financialAccountService: FinancialAccountService
   ) {}
 
   /** Loads a complete month view for the dashboard and cash-flow screens. */
@@ -46,8 +62,11 @@ export class BudgetService {
       expenses: this.expenseService.getAll().pipe(catchError(() => of([]))),
       categories: this.expenseCategoryService.getAll().pipe(catchError(() => of([]))),
       months: this.dashboardService.getBarChartData().pipe(catchError(() => of([]))),
+      accountSummary: this.financialAccountService
+        .getSummary(isoDate(new Date()))
+        .pipe(catchError(() => of(EMPTY_ACCOUNT_SUMMARY))),
     }).pipe(
-      map(({ groups, incomes, expenses, categories, months }) =>
+      map(({ groups, incomes, expenses, categories, months, accountSummary }) =>
         this.buildSnapshot(
           month,
           year,
@@ -55,7 +74,8 @@ export class BudgetService {
           incomes as any[],
           expenses as any[],
           categories as any[],
-          months as MonthlyExpense[]
+          months as MonthlyExpense[],
+          accountSummary as FinancialAccountSummary
         )
       )
     );
@@ -68,7 +88,8 @@ export class BudgetService {
     incomes: any[],
     expenses: any[],
     categories: any[],
-    monthTotals: MonthlyExpense[]
+    monthTotals: MonthlyExpense[],
+    accountSummary: FinancialAccountSummary
   ): MonthSnapshot {
     const categoryTotals = this.toCategoryTotals(groups);
     const expenseTotal = categoryTotals.reduce((sum, c) => sum + c.totalAmount, 0);
@@ -76,6 +97,10 @@ export class BudgetService {
       (sum, i) => sum + (Number(i?.amount) || 0),
       0
     );
+    const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+    const moneyMovedIn = Number(accountSummary.moneyMovedInByMonth?.[monthKey]) || 0;
+    const moneyMovedOut = Number(accountSummary.moneyMovedOutByMonth?.[monthKey]) || 0;
+    const operatingBalance = incomeTotal - expenseTotal;
 
     const yearMonths = this.toYearMonths(monthTotals, year);
     const peak = yearMonths.reduce<MonthlyExpense | null>(
@@ -89,7 +114,11 @@ export class BudgetService {
       monthName: MONTH_NAMES[month - 1] ?? '',
       income: incomeTotal,
       expenses: expenseTotal,
-      balance: incomeTotal - expenseTotal,
+      moneyMovedIn,
+      moneyMovedOut,
+      operatingBalance,
+      balance: operatingBalance + moneyMovedIn - moneyMovedOut,
+      upcomingDues: accountSummary.upcomingDues ?? [],
       categories: categoryTotals,
       topCategory: categoryTotals[0] ?? null,
       months: yearMonths,
@@ -160,6 +189,8 @@ export class BudgetService {
           e?.unitPrice === null || e?.unitPrice === undefined ? null : Number(e.unitPrice),
         date: e?.expenseDate ?? e?.entryDate ?? new Date(),
         scanned: Boolean(e?.scanned ?? e?.isScanned ?? false),
+        accountEntryId: e?.accountEntryId ?? null,
+        financialAccountId: e?.financialAccountId ?? null,
       };
     });
   }
@@ -198,15 +229,15 @@ export class BudgetService {
         )} in ${snapshot.monthName} with no income logged, so every rupee is unfunded.`,
         saving: null,
       });
-    } else if (snapshot.balance < 0) {
+    } else if (snapshot.operatingBalance < 0) {
       insights.push({
         id: 'overspend',
         severity: 'high',
         title: 'Spending is ahead of income',
-        detail: `You are ${Math.abs(snapshot.balance).toFixed(
+        detail: `You are ${Math.abs(snapshot.operatingBalance).toFixed(
           0
         )} over income this month. Trimming the top category alone would close most of the gap.`,
-        saving: Math.abs(snapshot.balance),
+        saving: Math.abs(snapshot.operatingBalance),
       });
     }
 

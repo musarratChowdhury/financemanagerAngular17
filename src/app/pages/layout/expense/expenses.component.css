@@ -193,6 +193,13 @@
   vertical-align: middle;
 }
 
+.ledger-linked {
+  margin-left: 6px;
+  font-size: 11px;
+  vertical-align: middle;
+  text-decoration: none;
+}
+
 /* ------------------------------------------------------------- receipts */
 
 .ledger-receipt-row {

@@ -1,5 +1,6 @@
 import { ExpenseCategoryGroup } from './ExpenseCategoryGroup';
 import { MonthlyExpense } from './BarChartData';
+import { UpcomingAccountDue } from './FinancialAccount';
 
 export { MonthlyExpense } from './BarChartData';
 export type { ExpenseCategoryGroup } from './ExpenseCategoryGroup';
@@ -22,6 +23,9 @@ export interface ExpenseRow {
   date: Date | string;
   /** True when the row was captured by the receipt scanner rather than typed. */
   scanned: boolean;
+  /** Account-entry link when this expense came from an Accounts entry. */
+  accountEntryId?: string | null;
+  financialAccountId?: string | null;
 }
 
 /** Everything the dashboard / cash flow screens need for one month. */
@@ -31,10 +35,17 @@ export interface MonthSnapshot {
   monthName: string;
   income: number;
   expenses: number;
-  /** income - expenses. Negative means the month is unfunded. */
+  /** Account transfers are cash movement, not income or spending. */
+  moneyMovedIn: number;
+  moneyMovedOut: number;
+  /** Income minus expenses, used for savings insights and spending-only explanations. */
+  operatingBalance: number;
+  /** Income - expenses + money moved in - money moved out. */
   balance: number;
   categories: CategoryTotal[];
   topCategory: CategoryTotal | null;
+  /** Account dues due within 30 days (overdue first), for the dashboard card. */
+  upcomingDues: UpcomingAccountDue[];
   /** Twelve entries for the selected year, in calendar order. */
   months: MonthlyExpense[];
   /** The single highest-spend month of the year, if any spend exists. */

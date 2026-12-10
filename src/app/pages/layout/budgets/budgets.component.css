@@ -25,6 +25,63 @@
   align-items: center;
 }
 
+/* The category budget form floats above the page for add, set, and edit actions. */
+.bgt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bgt-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.bgt-modal__panel {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.bgt-form--modal {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.bgt-modal__close {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--syp-border);
+  border-radius: 50%;
+  background: var(--syp-surface);
+  color: var(--syp-ink-2);
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bgt-modal__close:hover:not(:disabled) {
+  background: var(--syp-surface-2);
+  color: var(--syp-ink);
+}
+
+.bgt-modal__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 /* ------------------------------------------------------- goal metrics */
 
 .bgt-goal__metrics {

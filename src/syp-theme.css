@@ -776,6 +776,41 @@ button {
   padding: 0 16px;
 }
 
+/* Native date fields ("Reach it by", the contribution date, the ledger day filter).
+   `.syp-input` sets `appearance: none` so the box matches every other field, but
+   Chrome/Edge/Safari then leave the calendar button as a ~20px glyph tucked in the
+   corner: clicking anywhere else in the field only placed a caret and no calendar
+   opened. Stretching that native button across the whole field keeps the browser's
+   own picker while making every click in the field open it, and a matching glyph is
+   painted underneath so the affordance stays visible. Firefox has no such
+   pseudo-element, so it keeps its own button and its own icon. */
+.syp-input[type='date'] {
+  position: relative;
+  cursor: pointer;
+}
+
+@supports selector(::-webkit-calendar-picker-indicator) {
+  .syp-input[type='date'] {
+    padding-right: 46px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235f5f5a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  /* The hidden button sits over the whole field, so a click opens the calendar
+     instead of dropping a caret into a date segment. */
+  .syp-input[type='date']::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
 .syp-split {
   display: flex;
   gap: 12px;

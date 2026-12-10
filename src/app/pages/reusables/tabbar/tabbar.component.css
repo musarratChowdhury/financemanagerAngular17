@@ -1,3 +1,10 @@
 :host {
   display: block;
 }
+
+/* Four links and the scanner FAB must fit on narrow phones without horizontal scroll. */
+.syp-tabbar__item {
+  width: clamp(42px, 13vw, 64px);
+  min-width: 0;
+  font-size: clamp(10px, 2.7vw, 12px);
+}

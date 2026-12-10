@@ -25,6 +25,28 @@
   margin-top: 2px;
 }
 
+/* Account transfers under the Savings KPI: cash movement, not income.
+   Mirrors the dashboard's transfer lines so both screens read the same way. */
+.cf-transfer-lines {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--syp-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-transfer-lines > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cf-transfer-lines strong {
+  color: var(--syp-ink);
+  font-weight: 600;
+}
+
 /* The global theme styles .syp-flow as a horizontal flex strip (rows shrink
    to their content and march off past the viewport). This page uses the
    grid rows below, so the container must stack them vertically and let the

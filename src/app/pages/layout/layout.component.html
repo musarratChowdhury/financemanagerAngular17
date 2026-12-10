@@ -3,6 +3,52 @@
 
   <div class="syp-main">
     <div class="syp-main-inner">
+      @if (rejectedWrites().length) {
+      <section class="syp-notice layout-sync-notice" role="alert" aria-labelledby="layout-rejected-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <div class="layout-sync-notice__body">
+          <h2 class="layout-sync-notice__title" id="layout-rejected-title">
+            {{ rejectedWrites().length === 1 ? '1 change' : rejectedWrites().length + ' changes' }} could not be synced
+          </h2>
+          <p class="layout-sync-notice__text">
+            These were saved on this device while offline, but the server refused them. They have not been lost from this
+            notice — review the affected record and enter it again if needed.
+          </p>
+          <ul class="layout-sync-notice__list">
+            @for (write of rejectedWrites(); track write.id + '-' + write.timestamp) {
+            <li>
+              <strong>{{ describeRejectedWrite(write) }}</strong>
+              @if (write.status) { <span> ({{ write.status }})</span> }
+              <span> · {{ formatRejectedTime(write.timestamp) }}</span>
+              @if (write.message) { <span class="layout-sync-notice__message"> — {{ write.message }}</span> }
+            </li>
+            }
+          </ul>
+        </div>
+        <button class="syp-btn syp-btn--quiet layout-sync-notice__dismiss" type="button" (click)="dismissRejectedWrites()">
+          Dismiss
+        </button>
+      </section>
+      }
+
+      @if (pendingCount() > 0) {
+      <section class="syp-notice syp-notice--info layout-pending-notice" role="status">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        <p class="layout-pending-notice__text">
+          {{ pendingCount() === 1 ? '1 change is' : pendingCount() + ' changes are' }} waiting to sync. They will be sent
+          automatically when your connection returns.
+        </p>
+        <button class="syp-btn syp-btn--quiet" type="button" (click)="syncNow()">Sync now</button>
+      </section>
+      }
+
       <router-outlet></router-outlet>
     </div>
     <div class="syp-foot">© MushCorps Ltd. All rights reserved.</div>

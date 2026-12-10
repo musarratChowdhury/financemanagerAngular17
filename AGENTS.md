@@ -51,6 +51,7 @@ own pipeline has run.
 - **Any API-health probe must use raw `fetch`, never `HttpClient`.** `offlineInterceptor` answers a failed GET from its IndexedDB cache, so an `HttpClient` probe reports "online" during an outage. Raw fetch also skips `authInterceptor`'s bearer header and its `authToken found` log.
 - **The API has no `/me` endpoint, so "who is signed in" is read from the token claims** (`_helpers/jwt.ts`: `unique_name`, `email`, `nameid`, `iat`, `exp`). Display only — the API verifies the token on every request. `StorageService.saveUser()` is called with the token itself, so `auth-user` holds a JSON *string* and `getUser()` hands back the bare JWT.
 - **The phone app bar's account button opens a menu (Profile / Log out); it no longer signs out on tap.** An accidental thumb in the corner used to end the session. The menu is plain `syp-*` markup with `aria-haspopup`/`aria-expanded` and closes on outside-click or Escape — don't reintroduce daisyUI's `dropdown` here.
+- **Native `type="date"` fields need the stretched-indicator rule; `appearance: none` (from `.syp-input`) leaves Chrome's calendar button as a ~20px corner glyph.** Clicking the rest of the field then only places a caret and no calendar opens — read as "the date field is broken". `syp-theme.css` stretches `::-webkit-calendar-picker-indicator` over the whole field (`position: absolute; inset: 0; opacity: 0`) and paints its own glyph, so every click opens the picker; keep that block when restyling date inputs, and remember a mouse can no longer drop a caret into a segment (Tab + typing still works). Firefox has no such pseudo-element and keeps its own button.
 
 ## The date contract with the API
 
@@ -98,6 +99,10 @@ Load them with the `skill` tool by name.
   `API_URL` (defaults to `https://fmapi.muhit.dev`) for direct API calls.
 - Login is a real form fill: `#email` + `#password`, then `form button[type="submit"]`.
   The API URL is `api/Authentication/login` (no trailing path variant).
+- **Local dev account: `dev@syp.local` / `devpass123`.** It is the account the API repo's
+  `./db-seed.ps1` seeds dummy data for, so a local run needs it if the screens should have
+  rows. Register it with `POST /api/Authentication/register` after `./db-fresh.ps1`, then
+  run the seeder. Local only — never reuse it anywhere deployed.
 - Wait for the category list before asserting on option counts — the categories
   arrive over the API, so the select briefly has only its placeholder option.
 - `page.locator('text=...')` matches **both** the mobile list and the desktop

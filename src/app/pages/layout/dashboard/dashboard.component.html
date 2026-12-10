@@ -102,6 +102,10 @@
     <strong>{{ moneyNegative(snapshot()?.balance) }} over</strong>
     }
   </div>
+  <div class="dash-transfer-lines" aria-label="Account transfers">
+    <span><span>Money moved in</span><strong>{{ money(snapshot()?.moneyMovedIn) }}</strong></span>
+    <span><span>Money moved out</span><strong>{{ money(snapshot()?.moneyMovedOut) }}</strong></span>
+  </div>
 </div>
 
 <!-- Tablet and up: four KPI cards. -->
@@ -126,6 +130,10 @@
     <div class="syp-kpi-label">{{ balanceLabel() }}</div>
     <div class="syp-num">{{ moneyNegative(snapshot()?.balance) }}</div>
     <div class="syp-kpi-foot">{{ balanceFootnote() }}</div>
+    <div class="dash-transfer-lines dash-transfer-lines--kpi" aria-label="Account transfers">
+      <span><span>Money moved in</span><strong>{{ money(snapshot()?.moneyMovedIn) }}</strong></span>
+      <span><span>Money moved out</span><strong>{{ money(snapshot()?.moneyMovedOut) }}</strong></span>
+    </div>
   </div>
 
   <div class="syp-kpi">
@@ -183,6 +191,33 @@
       <span>{{ budget.categoryName }}</span>
       <strong>{{ money(budget.spent) }} / {{ money(budget.limit) }}</strong>
     </div>
+    }
+  </div>
+</div>
+}
+
+@if (upcomingDues().length) {
+<!-- ======================= upcoming account dues ======================= -->
+<div class="syp-card syp-card--pad" style="margin-bottom: 16px" aria-label="Upcoming account dues">
+  <div class="syp-card-head">
+    <div>
+      <h2 class="syp-h2">Upcoming</h2>
+      <div class="syp-sub" style="font-size: 13px">Account dues due in the next 30 days — overdue first.</div>
+    </div>
+    <a class="syp-link" routerLink="/accounts">All accounts</a>
+  </div>
+  <div class="dash-dues-list">
+    @for (due of upcomingDues(); track due.accountId) {
+    <a class="dash-due-row" [routerLink]="['/accounts', due.accountId]">
+      <span class="dash-due-main">
+        <span class="dash-due-name">{{ due.name }}</span>
+        <span class="dash-due-meta">{{ accountTypeLabel(due.type) }} · due {{ formatDueDate(due.dueDate) }}</span>
+      </span>
+      @if (isOverdue(due.dueDate)) {
+      <span class="syp-pill syp-pill--danger">Overdue</span>
+      }
+      <strong>{{ money(due.outstanding) }}</strong>
+    </a>
     }
   </div>
 </div>

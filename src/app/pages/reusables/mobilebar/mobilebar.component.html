@@ -10,9 +10,9 @@
     <app-api-status variant="bar" />
 
     <!--
-      Budgets & goals is not a bottom tab (five rails plus the scan FAB is too
-      many for a phone), so it lives in the app bar where every screen can
-      reach it in one tap.
+      Budgets & goals and Accounts are not bottom tabs (four rails plus the
+      scan FAB is the limit for a phone), so they live in the app bar where
+      every screen can reach them in one tap.
     -->
     <a
       class="syp-mobilebar__action"
@@ -36,6 +36,28 @@
           d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
         ></path>
         <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+      </svg>
+    </a>
+
+    <a
+      class="syp-mobilebar__action"
+      routerLink="/accounts"
+      routerLinkActive="is-active"
+      aria-label="Accounts"
+      title="Accounts"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 3h18v18H3z M9 8h6 M9 12h6 M9 16h6"></path>
       </svg>
     </a>
 

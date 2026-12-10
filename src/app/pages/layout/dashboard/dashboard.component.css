@@ -13,3 +13,75 @@
   gap: 12px;
   font-size: 14px;
 }
+
+.dash-transfer-lines {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--syp-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-transfer-lines > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dash-transfer-lines strong {
+  color: var(--syp-ink);
+  font-weight: 600;
+}
+
+.syp-hero .dash-transfer-lines,
+.syp-hero .dash-transfer-lines strong {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.dash-transfer-lines--kpi {
+  font-size: 11px;
+}
+
+.dash-dues-list {
+  display: grid;
+}
+
+.dash-due-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--syp-divider);
+  color: var(--syp-ink);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-due-row:last-child {
+  border-bottom: 0;
+}
+
+.dash-due-row:focus-visible {
+  outline: 3px solid var(--syp-ink);
+  outline-offset: 2px;
+}
+
+.dash-due-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dash-due-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-due-meta {
+  color: var(--syp-ink-2);
+  font-size: 12px;
+}

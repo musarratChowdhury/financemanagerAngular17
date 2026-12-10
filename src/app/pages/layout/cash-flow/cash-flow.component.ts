@@ -57,8 +57,28 @@ export class CashFlowComponent implements OnInit {
 
   readonly income = computed(() => this.snapshot()?.income ?? 0);
   readonly expenses = computed(() => this.snapshot()?.expenses ?? 0);
-  readonly balance = computed(() => this.income() - this.expenses());
-  readonly isOver = computed(() => this.balance() < 0);
+  readonly moneyMovedIn = computed(() => this.snapshot()?.moneyMovedIn ?? 0);
+  readonly moneyMovedOut = computed(() => this.snapshot()?.moneyMovedOut ?? 0);
+  /** Income minus expenses — the month's operating position, before account transfers. */
+  readonly operatingBalance = computed(
+    () => this.snapshot()?.operatingBalance ?? this.income() - this.expenses()
+  );
+  /** Cash balance: operating balance plus net account transfers. */
+  readonly balance = computed(
+    () =>
+      this.snapshot()?.balance ??
+      this.operatingBalance() + this.moneyMovedIn() - this.moneyMovedOut()
+  );
+  /** Overspend is an operating question: a loan disbursement covering the
+   *  gap does not make the month "saved". */
+  readonly isOver = computed(() => this.operatingBalance() < 0);
+  readonly hasTransfers = computed(
+    () => this.moneyMovedIn() > 0 || this.moneyMovedOut() > 0
+  );
+  /** Net cash effect of account transfers this month. */
+  readonly netTransfers = computed(
+    () => this.moneyMovedIn() - this.moneyMovedOut()
+  );
 
   /** Sankey input, mapped from the snapshot's category totals. */
   readonly sankeyExpenses = computed<SankeyExpense[]>(
@@ -93,14 +113,37 @@ export class CashFlowComponent implements OnInit {
         spend
       )} of spending is unfunded. Add income to see how it is covered.`;
     }
+
+    let note: string;
     if (this.isOver()) {
-      return `Spending is ${money(
-        Math.abs(this.balance())
+      note = `Spending is ${money(
+        Math.abs(this.operatingBalance())
       )} ahead of income this month.`;
+    } else {
+      note = `${money(
+        this.operatingBalance()
+      )} of ${money(this.income())} income is left after ${money(spend)} of spending.`;
     }
-    return `${money(
-      this.balance()
-    )} of ${money(this.income())} income is left after ${money(spend)} of spending.`;
+
+    // Account transfers move cash but are neither income nor spending, so
+    // they explain the cash position without changing the operating verdict.
+    if (this.hasTransfers()) {
+      const net = this.netTransfers();
+      note +=
+        net > 0
+          ? ` Account transfers added ${money(net)} in cash (${money(
+              this.balance()
+            )} cash left).`
+          : net < 0
+            ? ` Account transfers took ${money(
+                Math.abs(net)
+              )} out of cash (${money(this.balance())} cash left).`
+            : ` Account transfers moved ${money(
+                this.moneyMovedIn()
+              )} in and ${money(this.moneyMovedOut())} out.`;
+    }
+
+    return note;
   });
 
   readonly topFlow = computed(() => this.flows()[0] ?? null);

@@ -1,9 +1,22 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { isoDate } from '../_helpers/money';
 import { ConnectivityService } from './connectivity.service';
 import { OfflineStoreService, QueuedWrite } from './offline-store.service';
 import { StorageService } from './storage.service';
+
+/** A queued write the server refused on replay. Surfaced instead of dropped silently. */
+export interface RejectedWrite {
+  id: string;
+  method: string;
+  url: string;
+  body: any;
+  status: number | null;
+  message: string;
+  timestamp: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class OfflineSyncService {
@@ -14,6 +27,48 @@ export class OfflineSyncService {
 
   private isSyncing = false;
   private syncListeners = new Set<() => void>();
+
+  constructor() {
+    // Drain the queue automatically when connectivity returns. This lives in
+    // the root service rather than a component: the previous owner of the
+    // 'online' listener (NavbarComponent) is only mounted on the legacy
+    // /navbar route, so in the real shell nothing ever triggered a sync and
+    // queued writes sat waiting for a manual "Sync now" tap.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        void this.onOnline();
+      });
+    }
+  }
+
+  /** Writes the server rejected during replay (4xx/5xx). Kept in memory so the
+   * UI can tell the user what did not sync instead of losing it silently. */
+  readonly rejectedWrites = signal<RejectedWrite[]>([]);
+
+  /** Writes still waiting in the queue. Refreshed on init and after every sync
+   * pass so the shell can mark unsynced changes instead of implying they saved. */
+  readonly pendingCount = signal(0);
+
+  clearRejectedWrites(): void {
+    this.rejectedWrites.set([]);
+  }
+
+  /** Re-read the queue length from IndexedDB. Never throws. */
+  async refreshPendingCount(): Promise<void> {
+    try {
+      this.pendingCount.set(await this.offlineStore.getQueueCount());
+    } catch {
+      this.pendingCount.set(0);
+    }
+  }
+
+  /** Called by the offline interceptor right after a write is queued, so the
+   * shell can mark it unsynced immediately instead of waiting for the next
+   * sync pass or a page reload. Never throws. */
+  async notifyQueuedWrite(): Promise<void> {
+    await this.refreshPendingCount();
+    this.notifyListeners();
+  }
 
   /** Subscribe to sync state changes. */
   onSyncChange(listener: () => void): () => void {
@@ -41,6 +96,7 @@ export class OfflineSyncService {
     try {
       await this.drainQueue();
     } finally {
+      await this.refreshPendingCount();
       this.isSyncing = false;
       this.notifyListeners();
     }
@@ -59,6 +115,7 @@ export class OfflineSyncService {
     try {
       await this.drainQueue();
     } finally {
+      await this.refreshPendingCount();
       this.isSyncing = false;
       this.notifyListeners();
     }
@@ -93,8 +150,20 @@ export class OfflineSyncService {
           break;
         }
 
-        // Server responded with error (4xx/5xx) - remove from queue but log
+        // Server responded with an error (4xx/5xx): retrying the same payload
+        // would fail the same way, so remove it — but surface it, don't drop it.
+        const status = (error as any)?.status ?? null;
+        const body = (error as any)?.error;
+        const message =
+          (body && typeof body === 'object' && body.message) ||
+          (typeof body === 'string' && body) ||
+          (error instanceof Error ? error.message : 'Server rejected the queued write');
         console.warn('[OfflineSync] Server error, removing from queue:', error);
+        this.rejectedWrites.update((list) => [
+          ...list,
+          { id: item.id, method: item.method, url: item.url, body: item.body, status, message, timestamp: Date.now() },
+        ]);
+        this.notifyListeners();
         await this.offlineStore.removeQueuedWrite(item.id);
       }
     }
@@ -129,6 +198,10 @@ export class OfflineSyncService {
       '/api/Dashboard/GetDashboardData',
       '/api/ExpenseCategory/GetAllExpenseCategories',
       '/api/IncomeCategory/GetAllIncomeCategories',
+      // Account reads use absolute URLs in FinancialAccountService, so the
+      // cache keys (urlWithParams) are absolute too.
+      `${environment.apiUrl}/api/accounts`,
+      `${environment.apiUrl}/api/accounts/summary?asOf=${isoDate(new Date())}`,
     ];
 
     const authToken = this.storage.getUser();

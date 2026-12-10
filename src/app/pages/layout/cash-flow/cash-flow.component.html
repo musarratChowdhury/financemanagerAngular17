@@ -76,10 +76,17 @@
     @if (loading()) {
     <div class="syp-skeleton" style="height: 32px; width: 70%"></div>
     } @else {
-    <div class="syp-num">{{ moneyNegative(balance()) }}</div>
+    <div class="syp-num">{{ moneyNegative(operatingBalance()) }}</div>
     <div class="syp-kpi-foot">
       {{ isOver() ? 'OverExpense' : 'Successfully Saved!' }}
     </div>
+    @if (hasTransfers()) {
+    <div class="cf-transfer-lines" aria-label="Account transfers">
+      <span><span>Money moved in</span><strong>{{ money(moneyMovedIn()) }}</strong></span>
+      <span><span>Money moved out</span><strong>{{ money(moneyMovedOut()) }}</strong></span>
+      <span><span>Cash balance</span><strong>{{ money(balance()) }}</strong></span>
+    </div>
+    }
     }
   </div>
 </div>

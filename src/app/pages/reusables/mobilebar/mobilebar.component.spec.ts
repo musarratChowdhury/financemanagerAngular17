@@ -152,6 +152,21 @@ describe('MobileBarComponent', () => {
     expect(TestBed.inject(Router)).toBeTruthy();
   });
 
+  it('puts Accounts in the app bar beside Budgets', () => {
+    const links = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.syp-mobilebar__actions > a'
+      )
+    ) as HTMLAnchorElement[];
+
+    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Budgets and goals',
+      'Accounts',
+      'Settings',
+    ]);
+    expect(links[1].getAttribute('href')).toContain('/accounts');
+  });
+
   it('closes on Escape', () => {
     accountButton().click();
     fixture.detectChanges();

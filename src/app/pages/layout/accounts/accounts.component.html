@@ -1,0 +1,274 @@
+<app-mobilebar title="Accounts"></app-mobilebar>
+
+@if (accountId()) {
+  @if (loading()) {
+  <div class="syp-stack" aria-label="Loading account">
+    <div class="syp-skeleton" style="height: 120px"></div>
+    <div class="syp-skeleton" style="height: 240px"></div>
+  </div>
+  } @else if (failed()) {
+  <section class="syp-card syp-card--pad" role="alert">
+    <div class="syp-empty">
+      <h1 class="syp-empty__title">Could not load this account</h1>
+      <p class="syp-sub">{{ error() }}</p>
+      <button class="syp-btn syp-btn--primary" type="button" (click)="retry()">Try again</button>
+    </div>
+  </section>
+  } @else if (selectedAccount(); as account) {
+  <div class="syp-page-head">
+    <div>
+      <a class="syp-link" routerLink="/accounts">← All accounts</a>
+      <div class="syp-eyebrow" style="margin-top: 12px">{{ typeLabel(account.type) }}</div>
+      <h1 class="syp-h1">{{ account.name }}</h1>
+      <p class="syp-sub" style="margin-top: 6px">Opened {{ formatDate(account.openedOn) }} · {{ account.status }}</p>
+    </div>
+    <div class="syp-head-actions">
+      @if (account.status === 'active') {
+        @for (action of actionsFor(account); track action.key) {
+        <button class="syp-btn syp-btn--primary" type="button" (click)="beginAction(action.key)">
+          {{ action.label }}
+        </button>
+        }
+      }
+      <button class="syp-btn syp-btn--quiet" type="button" (click)="deleteAccount()">Delete account</button>
+    </div>
+  </div>
+
+  @if (notice()) { <div class="syp-notice syp-notice--good" role="status">{{ notice() }}</div> }
+  @if (error()) { <div class="syp-notice" role="alert">{{ error() }}</div> }
+
+  <div class="syp-kpis acct-detail-kpis">
+    <div class="syp-kpi syp-kpi--ink">
+      <div class="syp-kpi-label">Outstanding</div>
+      <div class="syp-num">{{ money(account.outstanding) }}</div>
+      <div class="syp-kpi-foot">Derived from the entry history</div>
+    </div>
+    <div class="syp-kpi">
+      <div class="syp-kpi-label">Next due</div>
+      <div class="syp-num acct-kpi-date">{{ nextDue(account) }}</div>
+      <div class="syp-kpi-foot">Due date or monthly due day</div>
+    </div>
+    @if (progress(account) !== null) {
+    <div class="syp-kpi">
+      <div class="syp-kpi-label">Maturity progress</div>
+      <div class="syp-num">{{ progress(account)!.toFixed(0) }}%</div>
+      <div class="acct-progress"><span [style.width.%]="progress(account)"></span></div>
+      <div class="syp-kpi-foot">{{ money(account.outstanding) }} of {{ money(account.expectedMaturityAmount) }}</div>
+    </div>
+    }
+  </div>
+
+  @if (account.note) {
+  <section class="syp-card syp-card--pad acct-note"><h2 class="syp-h2">Note</h2><p class="syp-sub">{{ account.note }}</p></section>
+  }
+
+  <section class="syp-card syp-card--pad acct-history">
+    <div class="syp-card-head">
+      <div>
+        <h2 class="syp-h2">Entry history</h2>
+        <p class="syp-sub" style="font-size: 13px">Transfers are separate from income and expenses.</p>
+      </div>
+    </div>
+    @if (!account.entries.length) {
+    <div class="syp-empty"><div class="syp-empty__title">No entries yet</div><p class="syp-sub">Record the first movement to start tracking this account.</p></div>
+    } @else {
+    <div class="acct-entry-list">
+      @for (entry of account.entries; track entry.id) {
+      <article class="acct-entry">
+        <div class="acct-entry__date">{{ formatDate(entry.date) }}</div>
+        <div class="acct-entry__body">
+          <strong>{{ entry.kind.replace('_', ' ') | titlecase }}</strong>
+          @if (entry.note) { <span class="syp-sub">{{ entry.note }}</span> }
+          <span class="acct-entry__meta">Principal {{ moneyNegative(entry.principalDelta) }}</span>
+        </div>
+        <div class="acct-entry__cash">
+          <strong>{{ entry.cashEffect >= 0 ? '+' : '−' }}{{ money(abs(entry.cashEffect)) }}</strong>
+          <span class="acct-entry__meta">Cash effect</span>
+        </div>
+        @if (entry.linkedIncomeId || entry.linkedExpenseId) { <span class="acct-entry__meta">Linked income or expense included</span> }
+        <button class="syp-btn syp-btn--quiet acct-entry__delete" type="button" [attr.aria-label]="'Delete ' + entry.kind + ' entry'" (click)="deleteEntry(entry.id)">Delete</button>
+      </article>
+      }
+    </div>
+    }
+  </section>
+
+  @if (entryAction(); as action) {
+  <div class="acct-modal" (click)="cancelAction()" (keydown.escape)="cancelAction()">
+    <div class="acct-modal__backdrop" aria-hidden="true"></div>
+    <section class="syp-card syp-card--pad acct-modal__panel" role="dialog" aria-modal="true" aria-labelledby="acct-entry-title" (click)="$event.stopPropagation()">
+      <div class="syp-card-head">
+        <div><div class="syp-eyebrow">{{ typeLabel(account.type) }}</div><h2 class="syp-h2" id="acct-entry-title">{{ actionLabel(action) }}</h2></div>
+        <button class="acct-close" type="button" aria-label="Close entry form" [disabled]="savingEntry()" (click)="cancelAction()">×</button>
+      </div>
+
+      <div class="acct-form">
+        <div class="syp-field">
+          <label class="syp-label" for="acct-entry-date">Date</label>
+          <input id="acct-entry-date" class="syp-input" type="date" [(ngModel)]="entryDraft.date" />
+        </div>
+
+        @if (action === 'maturity') {
+        <div class="syp-field">
+          <label class="syp-label" for="acct-received">Amount actually received</label>
+          <input id="acct-received" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="entryDraft.receivedAmount" />
+        </div>
+        <p class="syp-sub">The account closes at {{ money(account.outstanding) }} principal. Any difference is recorded as income or expense.</p>
+        } @else {
+        <div class="syp-field">
+          <label class="syp-label" for="acct-principal">{{ action === 'installment' ? 'Installment amount' : action === 'apply-rent' ? 'Rent applied' : action === 'deposit-return' ? 'Principal returned' : action === 'write-off' ? 'Amount written off' : 'Principal paid' }}</label>
+          <input id="acct-principal" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="entryDraft.principalAmount" />
+        </div>
+        }
+
+        @if (suggestedPrincipalAmount() !== null) {
+        <p class="syp-sub" role="status">Suggested principal {{ money(suggestedPrincipalAmount()!) }} from this account's installment amount. Interest or fees are entered separately below.</p>
+        @if (isFinalEmi()) {
+        <p class="syp-sub" role="status">Final EMI — only {{ money(account.outstanding) }} of principal remains, so the suggestion is clamped to close the loan.</p>
+        }
+        }
+
+        @if (action === 'repayment' && account.type === 'lent') {
+        <div class="syp-field">
+          <label class="syp-label" for="acct-income">Interest received (optional)</label>
+          <input id="acct-income" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="entryDraft.incomeAmount" />
+        </div>
+        }
+        @if (['loan-payment', 'repayment', 'installment'].includes(action) && account.type !== 'lent') {
+        <div class="syp-field">
+          <label class="syp-label" for="acct-expense">Interest, fee or late charge (optional)</label>
+          <input id="acct-expense" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="entryDraft.expenseAmount" />
+        </div>
+        }
+        @if (action === 'deposit-return') {
+        <div class="syp-field">
+          <label class="syp-label" for="acct-deduction">Deduction (optional)</label>
+          <input id="acct-deduction" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="entryDraft.expenseAmount" />
+        </div>
+        }
+        @if (action === 'apply-rent') {
+        <p class="syp-sub">One rent expense will be recorded for this month. Any rent paid in cash should be entered separately.</p>
+        }
+
+        <div class="acct-preview" role="status" aria-live="polite">
+          <strong>Preview</strong>
+          <span>Cash {{ previewCashEffect() >= 0 ? 'in' : 'out' }} {{ money(abs(previewCashEffect())) }}</span>
+          @if (previewIncome() > 0) { <span>Income {{ money(previewIncome()) }}</span> }
+          @if (previewExpense() > 0) { <span>Expense {{ money(previewExpense()) }}</span> }
+          <span>Principal change {{ moneyNegative(previewPrincipalDelta()) }}</span>
+        </div>
+
+        <div class="syp-field">
+          <label class="syp-label" for="acct-entry-note">Note <span class="syp-label__opt">(optional)</span></label>
+          <input id="acct-entry-note" class="syp-input" type="text" maxlength="500" [(ngModel)]="entryDraft.note" />
+        </div>
+        @if (error()) { <div class="syp-notice" role="alert">{{ error() }}</div> }
+        <div class="acct-form__actions">
+          <button class="syp-btn syp-btn--quiet" type="button" [disabled]="savingEntry()" (click)="cancelAction()">Cancel</button>
+          <button class="syp-btn syp-btn--primary" type="button" [disabled]="savingEntry()" (click)="saveEntry()">{{ savingEntry() ? 'Saving…' : 'Save entry' }}</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  }
+  }
+} @else {
+  <div class="syp-page-head">
+    <div>
+      <div class="syp-eyebrow">Money that moved</div>
+      <h1 class="syp-h1">Accounts</h1>
+      <p class="syp-sub" style="margin-top: 6px">Track lending, loans, savings schemes and refundable deposits without treating transfers as spending.</p>
+    </div>
+    <div class="syp-head-actions">
+      <button class="syp-btn syp-btn--primary" type="button" (click)="openCreateForm()">Add account</button>
+    </div>
+  </div>
+
+  @if (notice()) { <div class="syp-notice syp-notice--good" role="status">{{ notice() }}</div> }
+  @if (error()) { <div class="syp-notice" role="alert">{{ error() }}</div> }
+
+  @if (loading()) {
+  <div class="syp-kpis">
+    @for (n of [0, 1, 2, 3, 4]; track n) { <div class="syp-skeleton" style="height: 110px"></div> }
+  </div>
+  } @else if (failed()) {
+  <section class="syp-card syp-card--pad" role="alert">
+    <div class="syp-empty"><div class="syp-empty__title">Could not load accounts</div><p class="syp-sub">{{ error() }}</p><button class="syp-btn syp-btn--primary" type="button" (click)="retry()">Try again</button></div>
+  </section>
+  } @else {
+  <section class="syp-kpis acct-summary" aria-label="Account summary">
+    <div class="syp-kpi syp-kpi--ink"><div class="syp-kpi-label">Owed to you</div><div class="syp-num">{{ money(summary()?.owedToYou) }}</div><div class="syp-kpi-foot">Lent to people</div></div>
+    <div class="syp-kpi"><div class="syp-kpi-label">You owe</div><div class="syp-num">{{ money(summary()?.youOwe) }}</div><div class="syp-kpi-foot">Borrowed and bank loans</div></div>
+    <div class="syp-kpi"><div class="syp-kpi-label">Saved in DPS / FDR</div><div class="syp-num">{{ money(summary()?.dpsAndFdr) }}</div><div class="syp-kpi-foot">Principal outstanding</div></div>
+    <div class="syp-kpi"><div class="syp-kpi-label">Advances &amp; deposits</div><div class="syp-num">{{ money(summary()?.advancesAndDeposits) }}</div><div class="syp-kpi-foot">Refundable balances</div></div>
+    <div class="syp-kpi"><div class="syp-kpi-label">Net position</div><div class="syp-num">{{ moneyNegative(summary()?.netPositionExcludingCash) }}</div><div class="syp-kpi-foot">Excludes cash you have not tracked</div></div>
+  </section>
+
+  @if (summary()?.upcomingDues?.length) {
+  <section class="syp-card syp-card--pad acct-upcoming" aria-labelledby="acct-upcoming-title">
+    <div class="syp-card-head"><h2 class="syp-h2" id="acct-upcoming-title">Upcoming</h2><span class="syp-sub">Next 30 days · overdue first</span></div>
+    <div class="syp-list">
+      @for (due of summary()!.upcomingDues; track due.accountId) {
+      <a class="syp-list__row" [routerLink]="['/accounts', due.accountId]">
+        <span class="syp-list__main"><span class="syp-list__title">{{ due.name }}</span><span class="syp-list__meta">{{ typeLabel(due.type) }} · {{ formatDate(due.dueDate) }}</span></span>
+        <span class="syp-list__amount">{{ money(due.outstanding) }}</span>
+      </a>
+      }
+    </div>
+  </section>
+  }
+
+  <div class="acct-tabs" role="group" aria-label="Filter accounts">
+    @for (tab of tabs; track tab.key) {
+    <button type="button" [attr.aria-pressed]="selectedTab() === tab.key" [class.is-active]="selectedTab() === tab.key" (click)="selectTab(tab.key)">{{ tab.label }}</button>
+    }
+  </div>
+
+  @if (!filteredAccounts().length) {
+  <section class="syp-card syp-card--pad"><div class="syp-empty"><div class="syp-empty__title">No accounts here yet</div><p class="syp-sub">Add money lent, a loan, savings scheme or deposit to get started.</p><button class="syp-btn syp-btn--primary" type="button" (click)="openCreateForm()">Add account</button></div></section>
+  } @else {
+  <section class="acct-list" aria-label="Accounts">
+    @for (account of filteredAccounts(); track account.id) {
+    <a class="syp-card acct-card" [routerLink]="['/accounts', account.id]">
+      <div class="acct-card__top"><span class="syp-pill">{{ typeLabel(account.type) }}</span><span class="acct-status" [class.is-closed]="account.status === 'closed'">{{ account.status }}</span></div>
+      <div class="acct-card__name">{{ account.name }}</div>
+      <div class="acct-card__balance">{{ money(account.outstanding) }}</div>
+      <div class="acct-card__meta"><span>Next due</span><strong>{{ nextDue(account) }}</strong></div>
+      @if (progress(account) !== null) {
+      <div class="acct-progress" role="progressbar" [attr.aria-valuenow]="progress(account)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Maturity progress for ' + account.name"><span [style.width.%]="progress(account)"></span></div>
+      <div class="acct-card__meta"><span>Progress</span><strong>{{ progress(account)!.toFixed(0) }}%</strong></div>
+      }
+    </a>
+    }
+  </section>
+  }
+  }
+
+  @if (showCreateForm()) {
+  <div class="acct-modal" (click)="closeCreateForm()" (keydown.escape)="closeCreateForm()">
+    <div class="acct-modal__backdrop" aria-hidden="true"></div>
+    <section class="syp-card syp-card--pad acct-modal__panel" role="dialog" aria-modal="true" aria-labelledby="acct-create-title" (click)="$event.stopPropagation()">
+      <div class="syp-card-head">
+        <div><div class="syp-eyebrow">New record</div><h2 class="syp-h2" id="acct-create-title">Add account</h2></div>
+        <button class="acct-close" type="button" aria-label="Close account form" [disabled]="saving()" (click)="closeCreateForm()">×</button>
+      </div>
+      <div class="acct-form acct-form--create">
+        <div class="syp-field"><label class="syp-label" for="acct-type">Type</label><select id="acct-type" class="syp-select" [(ngModel)]="createDraft.type">@for (type of types; track type.value) { <option [ngValue]="type.value">{{ type.label }}</option> }</select></div>
+        <div class="syp-field"><label class="syp-label" for="acct-name">Person, bank or landlord</label><input id="acct-name" class="syp-input" type="text" maxlength="200" [(ngModel)]="createDraft.name" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-opened">Opened on</label><input id="acct-opened" class="syp-input" type="date" [(ngModel)]="createDraft.openedOn" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-opening">Existing outstanding balance <span class="syp-label__opt">(optional)</span></label><input id="acct-opening" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="createDraft.openingBalance" /></div>
+        <p class="syp-sub acct-form__hint">An opening balance records what was already owed or deposited. It does not change this month’s cash flow.</p>
+        <div class="syp-field"><label class="syp-label" for="acct-due">Due or maturity date <span class="syp-label__opt">(optional)</span></label><input id="acct-due" class="syp-input" type="date" [(ngModel)]="createDraft.dueOn" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-rate">Annual interest % <span class="syp-label__opt">(optional)</span></label><input id="acct-rate" class="syp-input" type="number" min="0" max="100" step="0.0001" inputmode="decimal" [(ngModel)]="createDraft.interestRate" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-tenure">Tenure in months <span class="syp-label__opt">(optional)</span></label><input id="acct-tenure" class="syp-input" type="number" min="1" step="1" [(ngModel)]="createDraft.tenureMonths" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-installment">Installment / rent amount <span class="syp-label__opt">(optional)</span></label><input id="acct-installment" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="createDraft.installmentAmount" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-day">Monthly due day <span class="syp-label__opt">(optional)</span></label><input id="acct-day" class="syp-input" type="number" min="1" max="31" step="1" [(ngModel)]="createDraft.dueDay" /></div>
+        <div class="syp-field"><label class="syp-label" for="acct-maturity">Expected maturity amount <span class="syp-label__opt">(optional)</span></label><input id="acct-maturity" class="syp-input" type="number" min="0" step="0.01" inputmode="decimal" [(ngModel)]="createDraft.expectedMaturityAmount" /></div>
+        <div class="syp-field acct-form__wide"><label class="syp-label" for="acct-note">Note <span class="syp-label__opt">(optional)</span></label><input id="acct-note" class="syp-input" type="text" maxlength="500" [(ngModel)]="createDraft.note" /></div>
+        @if (error()) { <div class="syp-notice acct-form__wide" role="alert">{{ error() }}</div> }
+        <div class="acct-form__actions acct-form__wide"><button class="syp-btn syp-btn--quiet" type="button" [disabled]="saving()" (click)="closeCreateForm()">Cancel</button><button class="syp-btn syp-btn--primary" type="button" [disabled]="saving()" (click)="createAccount()">{{ saving() ? 'Saving…' : 'Create account' }}</button></div>
+      </div>
+    </section>
+  </div>
+  }
+}

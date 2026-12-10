@@ -66,6 +66,15 @@ export class BudgetsComponent implements OnInit {
   readonly showBudgetForm = signal(false);
   readonly savingBudget = signal(false);
   readonly budgetError = signal('');
+  readonly budgetFormMode = signal<'add' | 'set' | 'edit'>('add');
+  readonly budgetFormTitle = computed(() => {
+    const titles = { add: 'Add budget', set: 'Set limit', edit: 'Edit limit' };
+    return titles[this.budgetFormMode()];
+  });
+  readonly budgetSubmitLabel = computed(() => {
+    const labels = { add: 'Add budget', set: 'Set limit', edit: 'Save changes' };
+    return labels[this.budgetFormMode()];
+  });
 
   budgetDraft: { categoryId: number | null; limit: number | null } = {
     categoryId: null,
@@ -113,6 +122,26 @@ export class BudgetsComponent implements OnInit {
     const daysRemaining = new Date(Date.UTC(year, month, 0)).getUTCDate() - now.getUTCDate();
     if (daysRemaining === 0) return 'month closed';
     return `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} left`;
+  });
+
+  readonly totalBudget = computed(
+    () => this.summary()?.categories.reduce((total, category) => total + (Number(category.limit) || 0), 0) ?? 0
+  );
+
+  readonly totalSavings = computed(() => {
+    const monthKey = `${this.selectedYear()}-${String(this.selectedMonth()).padStart(2, '0')}`;
+    return this.goals().reduce(
+      (total, goal) =>
+        total +
+        goal.contributions.reduce(
+          (saved, contribution) =>
+            contribution.contributionDate?.slice(0, 7) === monthKey
+              ? saved + (Number(contribution.amount) || 0)
+              : saved,
+          0
+        ),
+      0
+    );
   });
 
   constructor(
@@ -199,6 +228,9 @@ export class BudgetsComponent implements OnInit {
   openBudgetForm(category?: BudgetCategory): void {
     this.budgetError.set('');
     this.notice.set('');
+    this.budgetFormMode.set(
+      !category ? 'add' : category.limit > 0 ? 'edit' : 'set'
+    );
     this.budgetDraft = {
       categoryId: category && category.categoryId > 0 ? category.categoryId : null,
       limit: category && category.limit > 0 ? category.limit : null,
@@ -207,6 +239,7 @@ export class BudgetsComponent implements OnInit {
   }
 
   cancelBudgetForm(): void {
+    if (this.savingBudget()) return;
     this.showBudgetForm.set(false);
     this.budgetError.set('');
   }

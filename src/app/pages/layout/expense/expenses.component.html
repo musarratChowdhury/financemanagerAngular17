@@ -319,6 +319,14 @@
                     <td class="syp-table__title">
                       {{ row.title }}
                       <span class="syp-pill ledger-cat">{{ row.categoryName }}</span>
+                      @if (row.financialAccountId) {
+                      <a
+                        class="syp-pill ledger-linked"
+                        [routerLink]="['/accounts', row.financialAccountId]"
+                        title="Managed in Accounts — open the account to change it"
+                        >Accounts</a
+                      >
+                      }
                     </td>
                     <td class="syp-right">{{ row.quantity ?? '—' }}</td>
                     <td class="syp-right syp-muted">{{ money(row.unitPrice) }}</td>
@@ -329,8 +337,9 @@
                         <button
                           type="button"
                           class="ledger-icon-btn"
-                          title="Edit"
-                          aria-label="Edit expense"
+                          [attr.title]="isAccountLinked(row) ? 'Managed in Accounts' : 'Edit'"
+                          [attr.aria-label]="isAccountLinked(row) ? 'Managed in Accounts' : 'Edit expense'"
+                          [disabled]="isAccountLinked(row)"
                           (click)="startEdit(row)"
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -341,9 +350,9 @@
                         <button
                           type="button"
                           class="ledger-icon-btn ledger-icon-btn--danger"
-                          title="Delete"
-                          aria-label="Delete expense"
-                          [disabled]="deletingId() === row.id"
+                          [attr.title]="isAccountLinked(row) ? 'Managed in Accounts' : 'Delete'"
+                          [attr.aria-label]="isAccountLinked(row) ? 'Managed in Accounts' : 'Delete expense'"
+                          [disabled]="deletingId() === row.id || isAccountLinked(row)"
                           (click)="remove(row)"
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -385,6 +394,14 @@
                 <td class="syp-table__title">
                   {{ row.title }}
                   <span class="syp-pill ledger-cat">{{ row.categoryName }}</span>
+                  @if (row.financialAccountId) {
+                  <a
+                    class="syp-pill ledger-linked"
+                    [routerLink]="['/accounts', row.financialAccountId]"
+                    title="Managed in Accounts — open the account to change it"
+                    >Accounts</a
+                  >
+                  }
                 </td>
                 <td class="syp-right">{{ row.quantity ?? '—' }}</td>
                 <td class="syp-right syp-muted">{{ money(row.unitPrice) }}</td>
@@ -395,8 +412,9 @@
                     <button
                       type="button"
                       class="ledger-icon-btn"
-                      title="Edit"
-                      aria-label="Edit expense"
+                      [attr.title]="isAccountLinked(row) ? 'Managed in Accounts' : 'Edit'"
+                      [attr.aria-label]="isAccountLinked(row) ? 'Managed in Accounts' : 'Edit expense'"
+                      [disabled]="isAccountLinked(row)"
                       (click)="startEdit(row)"
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -407,9 +425,9 @@
                     <button
                       type="button"
                       class="ledger-icon-btn ledger-icon-btn--danger"
-                      title="Delete"
-                      aria-label="Delete expense"
-                      [disabled]="deletingId() === row.id"
+                      [attr.title]="isAccountLinked(row) ? 'Managed in Accounts' : 'Delete'"
+                      [attr.aria-label]="isAccountLinked(row) ? 'Managed in Accounts' : 'Delete expense'"
+                      [disabled]="deletingId() === row.id || isAccountLinked(row)"
                       (click)="remove(row)"
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

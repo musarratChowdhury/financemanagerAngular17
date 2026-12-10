@@ -17,9 +17,11 @@ import { BudgetService } from '../../../services/budget.service';
 import { BudgetLimitService } from '../../../services/budget-limit.service';
 import { BudgetCategory } from '../../../../models/BudgetLimit';
 import { MonthSnapshot, MonthlyExpense, SavingsInsight } from '../../../../models/Budget';
+import { FinancialAccountType, UpcomingAccountDue } from '../../../../models/FinancialAccount';
 import { MobileBarComponent } from '../../reusables/mobilebar/mobilebar.component';
 import {
   greeting,
+  isoDate,
   money,
   moneyNegative,
   percent,
@@ -120,6 +122,41 @@ export class DashboardComponent implements OnInit {
 
   readonly pieData = computed(() => this.snapshot()?.categories ?? []);
   readonly recent = computed(() => this.snapshot()?.recentExpenses ?? []);
+
+  /** Account dues in the next 30 days (overdue first), from the accounts summary. */
+  readonly upcomingDues = computed(() => this.snapshot()?.upcomingDues ?? []);
+
+  readonly accountTypeLabels: Record<FinancialAccountType, string> = {
+    lent: 'Money lent',
+    borrowed: 'Money borrowed',
+    loan: 'Bank loan',
+    dps: 'DPS',
+    fdr: 'Fixed deposit',
+    rent_advance: 'Rent advance',
+    security_deposit: 'Security deposit',
+  };
+
+  accountTypeLabel(type: FinancialAccountType): string {
+    return this.accountTypeLabels[type] ?? type;
+  }
+
+  /** Local-calendar comparison so a yyyy-MM-dd due date never shifts a day. */
+  isOverdue(dueDate: string): boolean {
+    const [year, month, day] = dueDate.slice(0, 10).split('-').map(Number);
+    if (!year || !month || !day) return false;
+    const due = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return due.getTime() < today.getTime();
+  }
+
+  formatDueDate(dueDate: string): string {
+    const [year, month, day] = dueDate.slice(0, 10).split('-').map(Number);
+    if (!year || !month || !day) return '—';
+    return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+      day: 'numeric', month: 'short', year: 'numeric',
+    });
+  }
 
   /** Index-stable slice colours, matching the legend swatches. */
   readonly piePalettes = computed(() => this.pieData().map((c) => c.color));
@@ -262,14 +299,14 @@ export class DashboardComponent implements OnInit {
     const snap = this.snapshot();
     if (!snap) return '';
     if (snap.income <= 0) return 'No income recorded yet';
-    if (snap.balance >= 0) return 'Income covers this month';
-    return `${percent((Math.abs(snap.balance) / snap.income) * 100, 0)} over income`;
+    if (snap.operatingBalance >= 0) return 'Income covers recorded expenses';
+    return `${percent((Math.abs(snap.operatingBalance) / snap.income) * 100, 0)} over income before transfers`;
   }
 
   balanceLabel(): string {
     const snap = this.snapshot();
-    if (!snap) return 'Over budget';
-    return snap.balance >= 0 ? 'Left to save' : 'Over budget';
+    if (!snap) return 'Cash balance';
+    return snap.balance >= 0 ? 'Cash left' : 'Cash shortfall';
   }
 
   /** "October · ₨46,657" for the chart footer. */

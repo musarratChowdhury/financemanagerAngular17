@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { catchError, from, throwError, Observable, of, switchMap } from 'rxjs';
 import { ConnectivityService } from '../services/connectivity.service';
 import { OfflineStoreService } from '../services/offline-store.service';
+import { OfflineSyncService } from '../services/offline-sync.service';
 import { StorageService } from '../services/storage.service';
 
 /** Error thrown when a mutation is queued for later sync. */
@@ -48,6 +49,7 @@ export function offlineInterceptor(
 ): Observable<HttpEvent<unknown>> {
   const connectivity = inject(ConnectivityService);
   const offlineStore = inject(OfflineStoreService);
+  const offlineSync = inject(OfflineSyncService);
   const storage = inject(StorageService);
 
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
@@ -78,7 +80,7 @@ export function offlineInterceptor(
             if (isNetworkError) {
               if (isMutation) {
                 // Enqueue mutation for later replay
-                return from(enqueueMutation(req, offlineStore)).pipe(
+                return from(enqueueMutation(req, offlineStore, offlineSync)).pipe(
                   switchMap(() => throwError(() => new OfflineQueuedError('Request queued for sync')))
                 );
               } else if (isGet) {
@@ -105,7 +107,7 @@ export function offlineInterceptor(
       // We're offline
       if (isMutation) {
         // Queue the mutation
-        return from(enqueueMutation(req, offlineStore)).pipe(
+        return from(enqueueMutation(req, offlineStore, offlineSync)).pipe(
           switchMap(() => throwError(() => new OfflineQueuedError('Request queued for sync')))
         );
       }
@@ -132,7 +134,8 @@ export function offlineInterceptor(
 /** Helper to enqueue a mutation request. */
 async function enqueueMutation(
   req: HttpRequest<unknown>,
-  offlineStore: OfflineStoreService
+  offlineStore: OfflineStoreService,
+  offlineSync: OfflineSyncService
 ): Promise<void> {
   const headers: Record<string, string> = {};
   req.headers.keys().forEach((key) => {
@@ -140,6 +143,9 @@ async function enqueueMutation(
   });
 
   await offlineStore.enqueueWrite(req.method, req.urlWithParams, req.body, headers);
+  // Refresh the shell's pending-count surface now, so the queued write is
+  // visibly unsynced instead of only appearing after the next sync pass.
+  await offlineSync.notifyQueuedWrite();
   console.log('[OfflineInterceptor] Queued offline write:', req.method, req.url);
 }
 

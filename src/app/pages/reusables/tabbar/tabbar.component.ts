@@ -11,7 +11,7 @@ interface TabItem {
 /**
  * Mobile bottom navigation, matching the mobile frames of the design.
  *
- * Five slots with the receipt scanner lifted into the centre as a lime FAB —
+ * Four slots with the receipt scanner lifted into the centre as a lime FAB —
  * that is the single most frequent action in a savings-first app, so it gets
  * the thumb zone rather than a menu entry.
  */
