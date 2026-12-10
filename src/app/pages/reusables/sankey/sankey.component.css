@@ -32,7 +32,7 @@
 :host ::ng-deep .node-label,
 :host ::ng-deep .empty-chart {
   fill: #334155;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--syp-font-body);
   font-size: 14px;
 }
 

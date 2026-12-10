@@ -59,9 +59,9 @@
   --syp-r-xl: 20px;
 
   /* type */
-  --syp-font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --syp-font-head: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
-  --syp-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --syp-font-body: "Roboto Condensed", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --syp-font-head: "Roboto Condensed", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --syp-font-mono: ui-monospace, SFMono-Regular, monospace;
 
   /* fixed chrome heights, used for scroll padding */
   --syp-tabbar-h: 76px;
