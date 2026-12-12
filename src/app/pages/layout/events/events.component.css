@@ -1,0 +1,308 @@
+:host {
+  display: block;
+}
+
+.evt-kpis {
+  margin-bottom: 16px;
+}
+
+.evt-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--syp-border);
+}
+
+.evt-tools > .syp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.evt-stack {
+  padding: 16px;
+}
+
+/* ------------------------------------------------------------------ event rows */
+
+.evt-list {
+  display: grid;
+}
+
+.evt-row {
+  border-bottom: 1px solid var(--syp-border);
+}
+
+.evt-row:last-child {
+  border-bottom: 0;
+}
+
+.evt-row__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.evt-row__head:hover {
+  background: var(--syp-surface-2);
+}
+
+.evt-row__head:focus-visible {
+  outline: 3px solid var(--syp-ink);
+  outline-offset: -3px;
+}
+
+.evt-row__chev {
+  flex: 0 0 auto;
+  color: var(--syp-ink-2);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.evt-row.is-open .evt-row__chev {
+  transform: rotate(90deg);
+}
+
+.evt-row__main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+.evt-row__title {
+  font-weight: 600;
+  color: var(--syp-ink);
+  overflow-wrap: anywhere;
+}
+
+.evt-row__meta {
+  font-size: 13px;
+  color: var(--syp-ink-2);
+}
+
+.evt-row__total {
+  flex: 0 0 auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- event detail */
+
+.evt-body {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.evt-notes {
+  margin: 0;
+}
+
+.evt-empty {
+  padding: 8px 0 0;
+}
+
+.evt-lines {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--syp-border);
+  border-radius: var(--syp-r);
+}
+
+.evt-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.evt-line + .evt-line {
+  border-top: 1px solid var(--syp-divider);
+}
+
+.evt-line__cause {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.evt-line__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * Overspend is red text and nothing else, by request. The red is paired with a
+ * screen-reader-only note in the template so the flag is not colour-only.
+ */
+.evt-line__amount.is-overspend {
+  color: var(--syp-danger);
+}
+
+.evt-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.evt-foot strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.evt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.evt-danger {
+  color: var(--syp-danger);
+}
+
+/* --------------------------------------------------------------------- modals */
+
+.evt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.evt-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.evt-modal__panel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.evt-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--syp-border);
+  border-radius: 50%;
+  background: var(--syp-surface);
+  color: var(--syp-ink-2);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.evt-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.evt-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.evt-form__wide {
+  grid-column: 1 / -1;
+}
+
+.evt-form__hint {
+  margin: -4px 0 0;
+}
+
+.evt-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.evt-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--syp-border);
+  border-radius: var(--syp-r);
+  background: var(--syp-surface-2);
+  cursor: pointer;
+}
+
+.evt-check input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex: 0 0 18px;
+  accent-color: var(--syp-ink);
+  cursor: pointer;
+}
+
+.evt-check__text {
+  display: grid;
+  gap: 2px;
+}
+
+.evt-check__label {
+  font-weight: 600;
+}
+
+.evt-check__hint {
+  font-size: 13px;
+  color: var(--syp-ink-2);
+}
+
+/* -------------------------------------------------------------------- narrow */
+
+@media (max-width: 560px) {
+  .evt-row__head {
+    padding: 12px;
+  }
+
+  .evt-body {
+    padding: 0 12px 14px;
+  }
+
+  /* The two actions move under the amount so a long cause keeps its room. */
+  .evt-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .evt-line__cause {
+    grid-column: 1 / -1;
+  }
+
+  .evt-line__delete {
+    justify-self: start;
+  }
+
+  .evt-form__actions {
+    flex-direction: column-reverse;
+  }
+
+  .evt-form__actions > .syp-btn {
+    width: 100%;
+  }
+}

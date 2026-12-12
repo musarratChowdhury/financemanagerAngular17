@@ -1,0 +1,344 @@
+<app-mobilebar title="Events"></app-mobilebar>
+
+<div class="syp-page-head">
+  <div>
+    <div class="syp-eyebrow">Outings &amp; trips</div>
+    <h1 class="syp-h1">Events</h1>
+    <p class="syp-sub">What a tour, a trip or a gathering cost — line by line.</p>
+  </div>
+  <div class="syp-head-actions">
+    <button class="syp-btn syp-btn--primary" type="button" (click)="openCreateEvent()">
+      New event
+    </button>
+  </div>
+</div>
+
+@if (notice()) {
+<div class="syp-notice syp-notice--good" role="status">{{ notice() }}</div>
+}
+@if (errorMsg() && !formOpen() && !lineFormOpen()) {
+<div class="syp-notice" role="alert">{{ errorMsg() }}</div>
+}
+
+<div class="syp-kpis evt-kpis">
+  <div class="syp-kpi syp-kpi--ink">
+    <div class="syp-kpi-label">Event spend</div>
+    <div class="syp-num">{{ money(eventTotal()) }}</div>
+    <div class="syp-kpi-foot">Outside the main ledger and the budgets</div>
+  </div>
+  <div class="syp-kpi">
+    <div class="syp-kpi-label">Events</div>
+    <div class="syp-num">{{ events().length }}</div>
+    <div class="syp-kpi-foot">{{ lineCount() }} expense lines in total</div>
+  </div>
+  <div class="syp-kpi">
+    <div class="syp-kpi-label">Marked overspend</div>
+    <div class="syp-num">{{ overspendCount() }}</div>
+    <div class="syp-kpi-foot">Lines shown in red</div>
+  </div>
+</div>
+
+<section class="syp-card syp-card--flush" aria-label="Events">
+  <div class="evt-tools">
+    <label class="syp-sr-only" for="evt-search">Search events by name</label>
+    <input
+      id="evt-search"
+      type="search"
+      class="syp-input"
+      placeholder="Search by event name"
+      autocomplete="off"
+      [value]="search()"
+      (input)="onSearch($any($event.target).value)"
+    />
+    @if (search()) {
+    <button class="syp-btn syp-btn--quiet syp-btn--sm" type="button" (click)="clearSearch()">
+      Clear
+    </button>
+    }
+  </div>
+
+  @if (loading()) {
+  <div class="syp-stack evt-stack" aria-label="Loading events">
+    <div class="syp-skeleton" style="height: 64px"></div>
+    <div class="syp-skeleton" style="height: 64px"></div>
+    <div class="syp-skeleton" style="height: 64px"></div>
+  </div>
+  } @else if (failed()) {
+  <div class="syp-empty" role="alert">
+    <div class="syp-empty__title">Could not load your events</div>
+    <p class="syp-sub">{{ errorMsg() }}</p>
+    <button class="syp-btn syp-btn--primary" type="button" (click)="retry()">Try again</button>
+  </div>
+  } @else if (!events().length) {
+  <div class="syp-empty">
+    @if (search()) {
+    <div class="syp-empty__title">No event matches “{{ search() }}”</div>
+    <p class="syp-sub">Search looks at the event name only.</p>
+    <button class="syp-btn syp-btn--quiet" type="button" (click)="clearSearch()">Clear search</button>
+    } @else {
+    <div class="syp-empty__title">No events yet</div>
+    <p class="syp-sub">Create one for a tour, a trip or a night out, then add what each thing cost.</p>
+    <button class="syp-btn syp-btn--primary" type="button" (click)="openCreateEvent()">
+      New event
+    </button>
+    }
+  </div>
+  } @else {
+  <div class="evt-list">
+    @for (item of events(); track item.id) {
+    <article class="evt-row" [class.is-open]="expandedId() === item.id">
+      <button
+        class="evt-row__head"
+        type="button"
+        [attr.aria-expanded]="expandedId() === item.id"
+        [attr.aria-controls]="'evt-body-' + item.id"
+        (click)="toggle(item.id)"
+      >
+        <span class="evt-row__chev" aria-hidden="true">›</span>
+        <span class="evt-row__main">
+          <span class="evt-row__title">{{ item.name }}</span>
+          <span class="evt-row__meta">
+            {{ item.eventDate ? dateOnly(item.eventDate) : 'No date yet' }} ·
+            {{ item.expenseCount }} {{ item.expenseCount === 1 ? 'line' : 'lines' }}
+          </span>
+        </span>
+        <span class="evt-row__total">{{ moneyExact(item.total) }}</span>
+      </button>
+
+      @if (expandedId() === item.id) {
+      <div class="evt-body" [id]="'evt-body-' + item.id">
+        @if (item.notes) { <p class="syp-sub evt-notes">{{ item.notes }}</p> }
+
+        @if (!item.expenses.length) {
+        <div class="syp-empty evt-empty">
+          <div class="syp-empty__title">No expenses yet</div>
+          <p class="syp-sub">Add the first one — fuel, food, tickets, a room.</p>
+        </div>
+        } @else {
+        <div class="evt-lines">
+          @for (line of item.expenses; track line.id) {
+          <div class="evt-line">
+            <span class="evt-line__cause">{{ line.cause }}</span>
+            <span class="evt-line__amount" [class.is-overspend]="line.isOverspend">
+              {{ moneyExact(line.amount) }}@if (line.isOverspend) {<span class="syp-sr-only">
+                (marked as overspend)</span>}
+            </span>
+            <button
+              class="syp-btn syp-btn--quiet syp-btn--sm"
+              type="button"
+              [attr.aria-label]="'Edit ' + line.cause"
+              (click)="openEditLine(item, line)"
+            >
+              Edit
+            </button>
+            <button
+              class="syp-btn syp-btn--quiet syp-btn--sm evt-line__delete"
+              type="button"
+              [attr.aria-label]="'Delete ' + line.cause"
+              (click)="deleteLine(item, line)"
+            >
+              Delete
+            </button>
+          </div>
+          }
+        </div>
+        <div class="evt-foot">
+          <span class="syp-sub">Total</span>
+          <strong>{{ moneyExact(item.total) }}</strong>
+        </div>
+        }
+
+        <div class="evt-actions">
+          <button class="syp-btn syp-btn--primary syp-btn--sm" type="button" (click)="openAddLine(item)">
+            Add expense
+          </button>
+          <button class="syp-btn syp-btn--quiet syp-btn--sm" type="button" (click)="openEditEvent(item)">
+            Edit event
+          </button>
+          <button
+            class="syp-btn syp-btn--quiet syp-btn--sm evt-danger"
+            type="button"
+            (click)="deleteEvent(item)"
+          >
+            Delete event
+          </button>
+        </div>
+      </div>
+      }
+    </article>
+    }
+  </div>
+  }
+</section>
+
+@if (formOpen()) {
+<div class="evt-modal" (click)="closeEventForm()" (keydown.escape)="closeEventForm()">
+  <div class="evt-modal__backdrop" aria-hidden="true"></div>
+  <section
+    class="syp-card syp-card--pad evt-modal__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="evt-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="syp-card-head">
+      <div>
+        <div class="syp-eyebrow">{{ editingEventId() === null ? 'New event' : 'Edit event' }}</div>
+        <h2 class="syp-h2" id="evt-form-title">
+          {{ editingEventId() === null ? 'Create an event' : 'Event details' }}
+        </h2>
+      </div>
+      <button
+        class="evt-close"
+        type="button"
+        aria-label="Close event form"
+        [disabled]="saving()"
+        (click)="closeEventForm()"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="evt-form">
+      <div class="syp-field evt-form__wide">
+        <label class="syp-label" for="evt-name">Event name</label>
+        <input
+          id="evt-name"
+          class="syp-input"
+          type="text"
+          maxlength="120"
+          placeholder="Cox's Bazar tour"
+          [(ngModel)]="eventDraft.name"
+        />
+      </div>
+
+      <div class="syp-field">
+        <label class="syp-label" for="evt-date">
+          Date <span class="syp-label__opt">(optional)</span>
+        </label>
+        <input id="evt-date" class="syp-input" type="date" [(ngModel)]="eventDraft.eventDate" />
+      </div>
+
+      <div class="syp-field">
+        <label class="syp-label" for="evt-notes">
+          Note <span class="syp-label__opt">(optional)</span>
+        </label>
+        <input
+          id="evt-notes"
+          class="syp-input"
+          type="text"
+          maxlength="500"
+          placeholder="Who came along"
+          [(ngModel)]="eventDraft.notes"
+        />
+      </div>
+
+      <p class="syp-sub evt-form__wide evt-form__hint">
+        The date can stay empty and be filled in later. Expenses are added from the event list.
+      </p>
+
+      @if (errorMsg()) {
+      <div class="syp-notice evt-form__wide" role="alert">{{ errorMsg() }}</div>
+      }
+
+      <div class="evt-form__actions evt-form__wide">
+        <button class="syp-btn syp-btn--quiet" type="button" [disabled]="saving()" (click)="closeEventForm()">
+          Cancel
+        </button>
+        <button class="syp-btn syp-btn--primary" type="button" [disabled]="saving()" (click)="saveEvent()">
+          {{ saving() ? 'Saving…' : editingEventId() === null ? 'Create event' : 'Save changes' }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+}
+
+@if (lineFormOpen()) {
+<div class="evt-modal" (click)="closeLineForm()" (keydown.escape)="closeLineForm()">
+  <div class="evt-modal__backdrop" aria-hidden="true"></div>
+  <section
+    class="syp-card syp-card--pad evt-modal__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="evt-line-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="syp-card-head">
+      <div>
+        <div class="syp-eyebrow">{{ editingLineId() === null ? 'New expense' : 'Edit expense' }}</div>
+        <h2 class="syp-h2" id="evt-line-title">
+          {{ editingLineId() === null ? 'Add an expense' : 'Change this expense' }}
+        </h2>
+      </div>
+      <button
+        class="evt-close"
+        type="button"
+        aria-label="Close expense form"
+        [disabled]="savingLine()"
+        (click)="closeLineForm()"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="evt-form">
+      <div class="syp-field evt-form__wide">
+        <label class="syp-label" for="evt-cause">What was it for</label>
+        <input
+          id="evt-cause"
+          class="syp-input"
+          type="text"
+          maxlength="160"
+          placeholder="Fuel"
+          [(ngModel)]="lineDraft.cause"
+        />
+      </div>
+
+      <div class="syp-field evt-form__wide">
+        <label class="syp-label" for="evt-amount">Amount</label>
+        <input
+          id="evt-amount"
+          class="syp-input"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          [(ngModel)]="lineDraft.amount"
+        />
+      </div>
+
+      <label class="evt-check evt-form__wide">
+        <input id="evt-overspend" type="checkbox" [(ngModel)]="lineDraft.isOverspend" />
+        <span class="evt-check__text">
+          <span class="evt-check__label">This cost more than expected</span>
+          <span class="evt-check__hint">The amount is shown in red. Nothing else changes.</span>
+        </span>
+      </label>
+
+      @if (errorMsg()) {
+      <div class="syp-notice evt-form__wide" role="alert">{{ errorMsg() }}</div>
+      }
+
+      <div class="evt-form__actions evt-form__wide">
+        <button
+          class="syp-btn syp-btn--quiet"
+          type="button"
+          [disabled]="savingLine()"
+          (click)="closeLineForm()"
+        >
+          Cancel
+        </button>
+        <button
+          class="syp-btn syp-btn--primary"
+          type="button"
+          [disabled]="savingLine()"
+          (click)="saveLine()"
+        >
+          {{ savingLine() ? 'Saving…' : editingLineId() === null ? 'Add expense' : 'Save changes' }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+}

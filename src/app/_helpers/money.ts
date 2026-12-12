@@ -99,6 +99,24 @@ export function isoUtcDate(value: Date | string | null | undefined): string {
   return day ? `${day}T00:00:00.000Z` : '';
 }
 
+/**
+ * `Nov 14, 2026` for a calendar date.
+ *
+ * A `date` column arrives as `yyyy-MM-dd` with no timezone, so it must be read
+ * as a local calendar day. Passing it to `new Date()` treats it as UTC midnight,
+ * which renders as the day before anywhere west of Greenwich.
+ */
+export function dateOnly(value: string | null | undefined): string {
+  if (!value) return '—';
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  if (!year || !month || !day) return '—';
+  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 /** Greeting used by the dashboard headline. */
 export function greeting(now = new Date()): string {
   const h = now.getHours();

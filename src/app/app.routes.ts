@@ -70,6 +70,12 @@ export const routes: Routes = [
         component: BudgetsComponent,
       },
       {
+        path: 'events',
+        title: 'Events · Save Your Penny',
+        loadComponent: () =>
+          import('./pages/layout/events/events.component').then((m) => m.EventsComponent),
+      },
+      {
         path: 'accounts',
         title: 'Accounts · Save Your Penny',
         loadComponent: () =>
