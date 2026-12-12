@@ -11,6 +11,7 @@ import {
   ReceiptScannerService,
 } from '../../../services/receipt-scanner.service';
 import { money } from '../../../_helpers/money';
+import { CurrencyService } from '../../../services/currency.service';
 
 interface TestOutcome {
   ok: boolean;
@@ -42,6 +43,21 @@ export class SettingsComponent implements OnInit {
   private readonly scanner = inject(ReceiptScannerService);
   readonly models = inject(ReceiptModelService);
   readonly money = money;
+
+  /* ---------------------------------------------------------------- currency */
+
+  readonly currency = inject(CurrencyService);
+
+  readonly currencySaving = signal(false);
+  readonly currencyFlash = signal('');
+  readonly currencyError = signal('');
+
+  /**
+   * A real figure formatted by the live formatter, so the example cannot drift
+   * from what the rest of the app renders. Reading `money()` here also makes the
+   * preview repaint the moment the currency changes.
+   */
+  readonly currencyPreview = computed(() => money(1000));
 
   readonly catalogue = signal<GeminiModelsResponse | null>(null);
   readonly loading = signal(true);
@@ -114,6 +130,9 @@ export class SettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // The app already loaded the currency at startup; this catches the case where
+    // that call ran before sign-in and was refused.
+    void this.currency.load();
     void this.loadSavedChoice();
     void this.loadCatalogue();
   }
@@ -140,6 +159,54 @@ export class SettingsComponent implements OnInit {
       );
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /* ---------------------------------------------------------------- currency */
+
+  /**
+   * Applies the pick immediately. A currency is a display setting, so making the
+   * user press Save to see the effect would only hide the result — the number
+   * preview and every other screen switch at once, then the account write follows.
+   */
+  async onCurrencyPick(code: string): Promise<void> {
+    if (this.currencySaving() || code === this.currency.code()) return;
+
+    await this.persistCurrency(
+      () => this.currency.save(code),
+      `Amounts are now shown in ${code} on every device.`
+    );
+  }
+
+  async useDefaultCurrency(): Promise<void> {
+    if (this.currencySaving()) return;
+
+    await this.persistCurrency(
+      () => this.currency.reset(),
+      'Reset to the taka — the default on every device.'
+    );
+  }
+
+  /**
+   * Runs a currency write and reports what happened. A failed server write is a
+   * warning, not a rollback: the switch has already happened on this device, and
+   * silently reverting it would be worse than saying it did not sync. The message
+   * says plainly that the account will win next time, because it will.
+   */
+  private async persistCurrency(write: () => Promise<void>, success: string): Promise<void> {
+    this.currencySaving.set(true);
+    this.currencyFlash.set('');
+    this.currencyError.set('');
+
+    try {
+      await write();
+      this.currencyFlash.set(success);
+    } catch {
+      this.currencyError.set(
+        `Amounts now show in ${this.currency.code()} on this device, but the change did not reach your account — the account setting will replace it the next time the app syncs.`
+      );
+    } finally {
+      this.currencySaving.set(false);
     }
   }
 

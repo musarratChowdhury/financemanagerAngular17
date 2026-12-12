@@ -82,7 +82,8 @@ describe('AccountsComponent template', () => {
     expect(text).toContain('Owed to you');
     expect(text).toContain('People');
     expect(text).toContain('Friend');
-    expect(text).toContain('₨5,000');
+    // Money is rendered in the default currency (taka, suffix, no gap).
+    expect(text).toContain('5,000tk');
     expect(fixture.nativeElement.querySelector('.acct-card')).not.toBeNull();
   });
 });

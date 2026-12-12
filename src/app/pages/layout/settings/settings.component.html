@@ -2,10 +2,10 @@
 
 <div class="syp-page-head">
   <div>
-    <div class="syp-eyebrow">Receipt scanning</div>
+    <div class="syp-eyebrow">App settings</div>
     <h1 class="syp-h1">Settings</h1>
     <p class="syp-sub" style="margin-top: 6px">
-      Pick the Gemini model that reads your receipts, test it on a receipt, then save it.
+      Choose the currency amounts are shown in, and the Gemini model that reads your receipts.
     </p>
   </div>
   <div class="syp-head-actions">
@@ -18,6 +18,62 @@
       {{ sweep().status === 'running' ? 'Checking…' : 'Re-check availability' }}
     </button>
   </div>
+</div>
+
+<!-- currency -->
+<div class="syp-card syp-card--pad" style="margin-bottom: 16px">
+  <div class="syp-card-head">
+    <div>
+      <div class="syp-h2">Currency</div>
+      <div class="syp-sub" style="font-size: 13px">
+        Every amount is shown in this currency, on every device. The default is the Bangladeshi
+        taka.
+      </div>
+    </div>
+    <span class="syp-pill syp-pill--lime">{{ currency.code() }}</span>
+  </div>
+
+  <div class="syp-field">
+    <label class="syp-label" for="currency-code">Display currency</label>
+    <select
+      id="currency-code"
+      class="syp-select"
+      [ngModel]="currency.code()"
+      (ngModelChange)="onCurrencyPick($event)"
+      [disabled]="currencySaving()"
+    >
+      @for (option of currency.options; track option.code) {
+      <option [ngValue]="option.code">
+        {{ option.code }} — {{ option.label }} ({{ option.symbol }})
+      </option>
+      }
+    </select>
+    <div class="syp-label__hint">
+      Example: <strong>{{ currencyPreview() }}</strong>. This relabels the numbers only — it never
+      converts them.
+    </div>
+  </div>
+
+  <div class="settings-actions">
+    <button
+      class="syp-btn syp-btn--ghost"
+      type="button"
+      (click)="useDefaultCurrency()"
+      [disabled]="currencySaving()"
+    >
+      Reset to taka (tk)
+    </button>
+  </div>
+
+  @if (currencyError()) {
+  <div class="syp-notice" role="alert" style="margin-top: 12px">
+    <span>{{ currencyError() }}</span>
+  </div>
+  } @if (currencyFlash()) {
+  <div class="syp-notice syp-notice--good" role="status" style="margin-top: 12px">
+    <span>{{ currencyFlash() }}</span>
+  </div>
+  }
 </div>
 
 <!-- availability sweep -->

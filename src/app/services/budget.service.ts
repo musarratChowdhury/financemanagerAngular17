@@ -7,7 +7,7 @@ import { ExpenseCategoryService } from './expense-category.service';
 import { IncomeService } from './income.service';
 import { FinancialAccountService } from './financial-account.service';
 import { FinancialAccountSummary } from '../../models/FinancialAccount';
-import { isoDate } from '../_helpers/money';
+import { isoDate, money } from '../_helpers/money';
 import {
   CATEGORY_COLORS,
   CategoryTotal,
@@ -224,9 +224,9 @@ export class BudgetService {
         id: 'unfunded',
         severity: 'high',
         title: 'This month has no recorded income',
-        detail: `You spent ${spend.toFixed(
-          0
-        )} in ${snapshot.monthName} with no income logged, so every rupee is unfunded.`,
+        detail: `You spent ${money(spend)} in ${
+          snapshot.monthName
+        } with no income logged, so none of it is funded.`,
         saving: null,
       });
     } else if (snapshot.operatingBalance < 0) {
@@ -234,8 +234,8 @@ export class BudgetService {
         id: 'overspend',
         severity: 'high',
         title: 'Spending is ahead of income',
-        detail: `You are ${Math.abs(snapshot.operatingBalance).toFixed(
-          0
+        detail: `You are ${money(
+          Math.abs(snapshot.operatingBalance)
         )} over income this month. Trimming the top category alone would close most of the gap.`,
         saving: Math.abs(snapshot.operatingBalance),
       });
@@ -248,11 +248,9 @@ export class BudgetService {
         id: 'concentration',
         severity: top.percent >= 45 ? 'high' : 'medium',
         title: `${top.categoryName} takes ${top.percent.toFixed(0)}% of your spend`,
-        detail: `${top.categoryName} accounts for ${top.totalAmount.toFixed(
-          0
-        )} of ${spend.toFixed(
-          0
-        )}. A 10% cut here saves more than cutting every small category combined.`,
+        detail: `${top.categoryName} accounts for ${money(
+          top.totalAmount
+        )} of ${money(spend)}. A 10% cut here saves more than cutting every small category combined.`,
         saving: top.totalAmount * 0.1,
       });
     }
@@ -268,13 +266,9 @@ export class BudgetService {
           id: 'above-average',
           severity: delta / average > 0.4 ? 'high' : 'medium',
           title: `${snapshot.monthName} is above your monthly average`,
-          detail: `You have spent ${delta.toFixed(
-            0
-          )} more than your ${average.toFixed(
-            0
-          )} monthly average. Repeating this every month costs ${(delta * 12).toFixed(
-            0
-          )} a year.`,
+          detail: `You have spent ${money(delta)} more than your ${money(
+            average
+          )} monthly average. Repeating this every month costs ${money(delta * 12)} a year.`,
           saving: delta,
         });
       } else if (delta < 0 && average > 0) {
@@ -282,10 +276,8 @@ export class BudgetService {
           id: 'below-average',
           severity: 'low',
           title: `${snapshot.monthName} is below your monthly average`,
-          detail: `You are ${Math.abs(delta).toFixed(
-            0
-          )} under your ${average.toFixed(
-            0
+          detail: `You are ${money(Math.abs(delta))} under your ${money(
+            average
           )} average. Move the difference into savings before it gets absorbed.`,
           saving: Math.abs(delta),
         });
@@ -322,8 +314,8 @@ export class BudgetService {
           id: `repeat-${name}`,
           severity: 'medium',
           title: `${list.length} small ${name} purchases this month`,
-          detail: `${name} appears ${list.length} times in your recent expenses, adding up to ${total.toFixed(
-            0
+          detail: `${name} appears ${list.length} times in your recent expenses, adding up to ${money(
+            total
           )}. Frequent small buys are the easiest waste to miss.`,
           saving: total * 0.25,
         };

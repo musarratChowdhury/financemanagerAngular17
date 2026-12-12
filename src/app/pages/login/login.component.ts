@@ -53,8 +53,15 @@ export class LoginComponent implements OnInit {
     ],
   };
 
-  /** Formatted sample total, e.g. `₨12,480`. */
-  readonly previewTotal = money(this.preview.total);
+  /**
+   * Formatted sample total, e.g. `12,480tk`. A getter rather than a field: the
+   * formatter reads the active-currency signal while rendering, so the sample
+   * repaints if the currency changes — a field would freeze the symbol at the
+   * moment the component was constructed.
+   */
+  get previewTotal(): string {
+    return money(this.preview.total);
+  }
 
   constructor(
     private authService: AuthService,

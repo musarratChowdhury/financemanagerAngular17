@@ -114,7 +114,7 @@
       </div>
 
       <div class="syp-field syp-field--flush">
-        <label class="syp-label" for="bgt-limit">Monthly limit ({{ currencySymbol }})</label>
+        <label class="syp-label" for="bgt-limit">Monthly limit ({{ currencySymbol() }})</label>
         <input
           id="bgt-limit"
           class="syp-input"
@@ -282,7 +282,7 @@
     </div>
 
     <div class="syp-field syp-field--flush">
-      <label class="syp-label" for="goal-target">Target ({{ currencySymbol }})</label>
+      <label class="syp-label" for="goal-target">Target ({{ currencySymbol() }})</label>
       <input
         id="goal-target"
         class="syp-input"
@@ -295,7 +295,7 @@
     </div>
 
     <div class="syp-field syp-field--flush">
-      <label class="syp-label" for="goal-saved">Saved so far ({{ currencySymbol }})</label>
+      <label class="syp-label" for="goal-saved">Saved so far ({{ currencySymbol() }})</label>
       <input
         id="goal-saved"
         class="syp-input"
@@ -397,7 +397,7 @@
       <div class="bgt-inline__fields">
         <div class="syp-field syp-field--flush">
           <label class="syp-label" [for]="'goal-amount-' + goal.id">
-            Amount ({{ currencySymbol }})
+            Amount ({{ currencySymbol() }})
           </label>
           <input
             [id]="'goal-amount-' + goal.id"

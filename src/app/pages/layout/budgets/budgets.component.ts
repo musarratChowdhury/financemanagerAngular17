@@ -11,7 +11,7 @@ import { BudgetCategory, BudgetMonth } from '../../../../models/BudgetLimit';
 import { GoalContribution, SavingsGoal } from '../../../../models/SavingsGoal';
 import { MobileBarComponent } from '../../reusables/mobilebar/mobilebar.component';
 import {
-  CURRENCY_SYMBOL,
+  currencySymbol,
   isoDate,
   isoUtcDate,
   longDate,
@@ -45,7 +45,7 @@ export class BudgetsComponent implements OnInit {
   readonly money = money;
   readonly percent = percent;
   readonly longDate = longDate;
-  readonly currencySymbol = CURRENCY_SYMBOL;
+  readonly currencySymbol = currencySymbol;
 
   readonly monthNames = MONTH_NAMES;
   readonly months = Array.from({ length: 12 }, (_, index) => index + 1);

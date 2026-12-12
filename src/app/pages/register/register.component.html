@@ -94,9 +94,9 @@
           <div>
             <label class="syp-label" for="cur">Currency</label>
             <select id="cur" class="syp-select" formControlName="currency">
-              <option value="PKR">PKR (₨)</option>
-              <option value="USD">USD ($)</option>
-              <option value="EUR">EUR (€)</option>
+              @for (option of currencies; track option.code) {
+              <option [value]="option.code">{{ option.code }} ({{ option.symbol }})</option>
+              }
             </select>
           </div>
           <div>

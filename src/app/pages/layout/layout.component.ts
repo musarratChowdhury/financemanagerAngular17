@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../reusables/sidebar/sidebar.component';
 import { TabBarComponent } from '../reusables/tabbar/tabbar.component';
 import { ReceiptModelService } from '../../services/receipt-model.service';
+import { CurrencyService } from '../../services/currency.service';
 import { OfflineSyncService, RejectedWrite } from '../../services/offline-sync.service';
 
 /**
@@ -27,6 +28,7 @@ import { OfflineSyncService, RejectedWrite } from '../../services/offline-sync.s
 export class LayoutComponent implements OnInit, OnDestroy {
   private readonly receiptModels = inject(ReceiptModelService);
   private readonly offlineSync = inject(OfflineSyncService);
+  private readonly currency = inject(CurrencyService);
 
   /** Queued writes the server refused on replay; see OfflineSyncService. */
   readonly rejectedWrites = this.offlineSync.rejectedWrites;
@@ -42,10 +44,11 @@ export class LayoutComponent implements OnInit, OnDestroy {
     });
 
     // Delayed so the first screen gets the network to itself. The account-wide
-    // model choice is fetched first (localStorage is only a cache), then the
-    // background sweep decides whether that model can actually read a receipt.
-    // The sweep itself is cached server-side for ten minutes, so it is cheap on
-    // every later sign-in.
+    // currency is fetched first — a second's delay on the taka is invisible, but
+    // showing the wrong symbol while the user reads their numbers is not — then
+    // the account-wide model choice, then the background sweep that decides
+    // whether that model can actually read a receipt. The sweep itself is cached
+    // server-side for ten minutes, so it is cheap on every later sign-in.
     setTimeout(() => void this.startup(), 2000);
   }
 
@@ -70,6 +73,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   }
 
   private async startup(): Promise<void> {
+    await this.currency.load();
     await this.receiptModels.loadFromServer();
     await this.receiptModels.runSweep();
   }

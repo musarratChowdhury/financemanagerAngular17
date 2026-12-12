@@ -21,7 +21,7 @@ own pipeline has run.
 - Install: `npm ci`
 - Dev server: `npm start` → `http://localhost:4200`
 - Production build: `npm run build` (runs `scripts/set-env.js` first — it **rewrites** `src/environments/environment.ts` from `API_URL` / `SYNCFUSION_LICENSE_KEY` env vars, defaults to `https://fmapi.muhit.dev`)
-- Unit tests (karma): `npm test` — needs Chrome. Set `CHROME_BIN` to a real browser first (`C:\Program Files\Google\Chrome\Application\chrome.exe` here) and pass a launcher the Angular 20 builder knows: `npx ng test --watch=false --browsers=ChromeHeadlessNoSandbox`. Naming a custom launcher fails unless `karmaConfig` is set in `angular.json`.
+- Unit tests (karma): `npm test` — needs Chrome. `karma.conf.js` exists now (a `ChromeHeadlessCI` launcher passing `--headless=new`, wired in `angular.json` `test.options`), because there is no system Chrome on this box: set `CHROME_BIN` to a real browser first, e.g. `$env:CHROME_BIN="$env:LOCALAPPDATA\ms-playwright\chromium-1255\chrome-win64\chrome.exe"`, then `npx ng test --watch=false`. Plain `ChromeHeadless` never captures (60 s timeout per attempt, three attempts, no useful error).
 - E2E (Playwright): `npx playwright test` — see `e2e/` and `playwright.config.ts`.
 - Tailwind's `content` glob is `./src/**/*.{html,ts}`, so class names only exist in templates get purged. daisyUI themes are `night` + `cupcake` and **no `data-theme` is set anywhere**, so daisyUI's own components render dark — use them only on the older daisyUI-styled screens, and the `syp-*` classes on the redesigned ones.
 
@@ -68,6 +68,39 @@ The ledger's day filter (`#ex-date-filter` on `/expenses`) compares the row's
 **local calendar day** — `isoDate(row.date)`, the same day the Date column prints —
 not the UTC day. Rows are stored at UTC midnight, so a UTC compare would disagree
 with the visible date either side of Greenwich; keep it local rather than "fixing" it.
+
+## Money & currency
+
+Every amount goes through **`money()` / `moneyExact()` / `moneyNegative()`** in
+`src/app/_helpers/money.ts`. There is no `currency` pipe anywhere.
+
+- The default is the **Bangladeshi taka, rendered as a suffix with no gap** —
+  `money(1000)` → `1,000tk`. Prefix currencies (`$1,000`) come from the same code
+  path, so never hand-write a symbol into a template.
+- **The active currency is a module-level `signal` in `money.ts`, and the
+  formatters read it while they run.** That is what lets the 90-odd
+  `{{ money(x) }}` call sites repaint on a currency change with no pipe and no
+  `detectChanges()` — the template becomes a consumer of the signal.
+  `money.reactivity.spec.ts` is the proof; keep it passing.
+- **`CURRENCY_SYMBOL` no longer exists.** If a template needs just the symbol
+  (e.g. a `Monthly limit (tk)` label), import the **function** `currencySymbol()`
+  and call it — a constant cannot follow a runtime change (that is why
+  `budgets.component.ts` holds `readonly currencySymbol = currencySymbol;`).
+- The catalogue (`CURRENCIES`) lives in `money.ts`, client-side only: code, label,
+  symbol, `prefix`/`suffix`, and whether a space goes in. Adding a currency is a
+  client change; the API stores a bare 3-letter code and never formats money.
+  An unknown code renders **as the code** (`1,000 XYZ`), never as a borrowed symbol.
+- The choice is account-wide: `CurrencyService` reads/writes the `Settings` key
+  `Currency` (`PUT /api/Settings/Currency`) and mirrors it in
+  `localStorage['syp-currency']` as a paint-first cache. `load()` runs from
+  `AppComponent` (before sign-in, so it usually 401s and keeps the cache) and
+  again from `LayoutComponent`'s delayed `startup()` and `SettingsComponent`.
+- **Server is truth, and "no stored value" means the default** — that is what
+  makes "reset to taka on every device" true. A failed *request* keeps the current
+  currency (offline/signed-out); a failed *write* leaves the switch applied and
+  reports that it did not sync, rather than silently reverting.
+- A `<select>` using `[ngValue]` writes DOM values like `"1: 'USD'"`, so
+  Playwright must `selectOption({ label: '…' })` — `selectOption('USD')` times out.
 
 ## Deploy
 

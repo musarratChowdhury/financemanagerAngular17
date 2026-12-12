@@ -14,6 +14,8 @@ export interface SettingDto {
 /** Setting keys the app knows about. Must match `SettingKeys` in the API. */
 export const SETTING_KEYS = {
   receiptScanModel: 'ReceiptScanModel',
+  /** ISO-4217 code every amount is displayed in, e.g. `BDT`. */
+  currency: 'Currency',
 } as const;
 
 /**

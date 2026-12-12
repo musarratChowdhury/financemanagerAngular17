@@ -6,6 +6,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { CURRENCIES, DEFAULT_CURRENCY } from '../../_helpers/money';
 
 /**
  * Create account.
@@ -35,9 +36,15 @@ export class RegisterComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', [Validators.required]],
-    currency: ['PKR'],
+    currency: [DEFAULT_CURRENCY],
     monthlyIncome: [''],
   });
+
+  /**
+   * The same catalogue the Settings page and the formatter use, so the signup
+   * screen cannot advertise a currency the app would not render.
+   */
+  readonly currencies = CURRENCIES;
 
   constructor(
     private builder: FormBuilder,
