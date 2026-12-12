@@ -54,7 +54,7 @@ export interface MonthSnapshot {
 }
 
 /**
- * A detected opportunity to save money. "Save Your Penny" is savings-first, so
+ * A detected opportunity to save money. "SpendThrift" is savings-first, so
  * every screen can surface these rather than only reporting what was spent.
  */
 export interface SavingsInsight {

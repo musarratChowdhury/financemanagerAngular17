@@ -1,6 +1,6 @@
 ---
 name: financemanager-deploy
-description: Ship a change to the Save Your Penny web app and its API, and verify each one is actually live. Use when asked to deploy, publish, push, or confirm a fix is running in production. Covers the two-repo split (Vercel for the web app, GitHub Actions to Docker Hub to Render for the API), how to check what is actually deployed, and the CockroachDB sequence-drift failure mode.
+description: Ship a change to the SpendThrift web app and its API, and verify each one is actually live. Use when asked to deploy, publish, push, or confirm a fix is running in production. Covers the two-repo split (Vercel for the web app, GitHub Actions to Docker Hub to Render for the API), how to check what is actually deployed, and the CockroachDB sequence-drift failure mode.
 compatibility: opencode
 metadata:
   project: financemanagerAngular17

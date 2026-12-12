@@ -1,5 +1,5 @@
 /* ============================================================================
-   Save Your Penny — design system
+   SpendThrift — design system
    Extracted from designs/FM Budget Planner Redesign.html
 
    MOBILE-FIRST. Every rule outside a media query targets the phone layout;
@@ -2075,7 +2075,7 @@ button {
 }
 
 /* ============================================================================
-   Syncfusion overrides — make EJ2 controls speak the Save Your Penny language
+   Syncfusion overrides — make EJ2 controls speak the SpendThrift language
    ========================================================================= */
 
 .e-control,

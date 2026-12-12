@@ -1,6 +1,6 @@
 ---
 name: financemanager-e2e
-description: Verify the Save Your Penny web app end-to-end with Playwright against a deployed build or a local dev server. Use when asked to test a screen, confirm a fix works in the browser, reproduce a UI bug, or check that an expense/ledger flow works. Covers login, the category picker, the Add expense flow, reading the component state, and cleaning up test rows.
+description: Verify the SpendThrift web app end-to-end with Playwright against a deployed build or a local dev server. Use when asked to test a screen, confirm a fix works in the browser, reproduce a UI bug, or check that an expense/ledger flow works. Covers login, the category picker, the Add expense flow, reading the component state, and cleaning up test rows.
 compatibility: opencode
 metadata:
   project: financemanagerAngular17

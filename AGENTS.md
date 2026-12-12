@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Quick reference for working in this repo (the Angular web app for Save Your Penny).
+Quick reference for working in this repo (the Angular web app for SpendThrift).
 Keep it terse — only facts an agent is likely to miss.
 
 The API lives in a sibling repo: `../FinanceManagerApi`. The two deploy

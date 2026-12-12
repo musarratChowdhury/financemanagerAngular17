@@ -39,7 +39,7 @@ import { TokenProfile, readStoredProfile } from '../../../_helpers/jwt';
 })
 export class MobileBarComponent {
   /** Screen title; falls back to the brand name on the dashboard. */
-  @Input() title = 'Save Your Penny';
+  @Input() title = 'SpendThrift';
 
   @ViewChild('accountWrap') private accountWrap?: ElementRef<HTMLElement>;
   @ViewChild('profileDone') private profileDone?: ElementRef<HTMLButtonElement>;

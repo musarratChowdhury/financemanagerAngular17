@@ -21,12 +21,12 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    title: 'Sign in · Save Your Penny',
+    title: 'Sign in · SpendThrift',
     component: LoginComponent,
   },
   {
     path: 'register',
-    title: 'Create account · Save Your Penny',
+    title: 'Create account · SpendThrift',
     component: RegisterComponent,
   },
   {
@@ -41,55 +41,55 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        title: 'Dashboard · Save Your Penny',
+        title: 'Dashboard · SpendThrift',
         component: DashboardComponent,
       },
       {
         path: 'expenses',
-        title: 'Expenses · Save Your Penny',
+        title: 'Expenses · SpendThrift',
         component: ExpensesComponent,
       },
       {
         path: 'categories',
-        title: 'Categories · Save Your Penny',
+        title: 'Categories · SpendThrift',
         component: CategoriesComponent,
       },
       {
         path: 'scan-receipt',
-        title: 'Scan receipt · Save Your Penny',
+        title: 'Scan receipt · SpendThrift',
         component: ScanReceiptComponent,
       },
       {
         path: 'cash-flow',
-        title: 'Cash flow · Save Your Penny',
+        title: 'Cash flow · SpendThrift',
         component: CashFlowComponent,
       },
       {
         path: 'budgets',
-        title: 'Budgets · Save Your Penny',
+        title: 'Budgets · SpendThrift',
         component: BudgetsComponent,
       },
       {
         path: 'events',
-        title: 'Events · Save Your Penny',
+        title: 'Events · SpendThrift',
         loadComponent: () =>
           import('./pages/layout/events/events.component').then((m) => m.EventsComponent),
       },
       {
         path: 'accounts',
-        title: 'Accounts · Save Your Penny',
+        title: 'Accounts · SpendThrift',
         loadComponent: () =>
           import('./pages/layout/accounts/accounts.component').then((m) => m.AccountsComponent),
       },
       {
         path: 'accounts/:id',
-        title: 'Account · Save Your Penny',
+        title: 'Account · SpendThrift',
         loadComponent: () =>
           import('./pages/layout/accounts/accounts.component').then((m) => m.AccountsComponent),
       },
       {
         path: 'settings',
-        title: 'Settings · Save Your Penny',
+        title: 'Settings · SpendThrift',
         component: SettingsComponent,
       },
 
