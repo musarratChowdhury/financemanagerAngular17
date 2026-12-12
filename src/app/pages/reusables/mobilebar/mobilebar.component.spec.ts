@@ -152,7 +152,7 @@ describe('MobileBarComponent', () => {
     expect(TestBed.inject(Router)).toBeTruthy();
   });
 
-  it('puts Accounts in the app bar beside Budgets', () => {
+  it('puts Events and Accounts in the app bar beside Budgets', () => {
     const links = Array.from(
       fixture.nativeElement.querySelectorAll(
         '.syp-mobilebar__actions > a'
@@ -161,10 +161,12 @@ describe('MobileBarComponent', () => {
 
     expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
       'Budgets and goals',
+      'Events',
       'Accounts',
       'Settings',
     ]);
-    expect(links[1].getAttribute('href')).toContain('/accounts');
+    expect(links[1].getAttribute('href')).toContain('/events');
+    expect(links[2].getAttribute('href')).toContain('/accounts');
   });
 
   it('closes on Escape', () => {
